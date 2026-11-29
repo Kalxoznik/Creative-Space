@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2 — 2026-11-29
 
 - **A run's processes die with the run** — each agent CLI now leads its own process group and a
   timeout, Stop or the app quitting kills the whole group: the agent's tests, a server it
