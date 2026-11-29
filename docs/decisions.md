@@ -1373,4 +1373,24 @@ read the instruction. Not waking it is the only way to spend nothing.
 marks them); blocking explicit mentions too (then nobody could ask an agent a question in a
 brief on purpose); a per-board setting (the prefix reads the same on every board).
 
+## 2026-11-29 — Agent CLIs lead their own process group; the worker reports its tree's memory
+
+**Decision:** `runCommand` spawns every CLI (and the check / setup shell) with `detached: true`
+and signals `-pid` — the group — on timeout, Stop and quit; after a normal `close` it sweeps the
+group; when the CLI has exited but a child still holds the output pipes, the child is killed
+after 3 s instead of the run waiting for it. The worker's SIGINT/SIGTERM now abort the runs in
+flight (the CLIs are no longer in the worker's own group, so the app's group kill would miss
+them). Each heartbeat carries `processTree()` — the RSS of the worker's tree plus the groups of
+runs in flight, and agent-like orphans (parent pid 1) on the machine — shown on the Agents
+page, with a restart hint above `WORKER_MEMORY_WARN_MB` (8 GB).
+
+**Why:** Creative Space reached 72.5 GB after days of runs (2026-11-29) while the board's own
+heap stayed flat: 500 × `/api/state` and 200 loads of an 11 MB thread add nothing (measured).
+The memory sat in processes agents started that outlived their run — a `node --watch`
+server and its child were found running for 1 d 17 h — because a kill reached only the CLI.
+
+**Rejected:** Killing orphans automatically at worker start (pid reuse could hit the user's
+own process; they are reported instead); a memory cap that kills runs (the restart hint is
+enough while the leak is closed); counting Electron's own helpers (not the worker's to know).
+
 <!-- Copy the block above for the next entry, above this line. -->

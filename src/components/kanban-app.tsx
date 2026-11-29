@@ -30,7 +30,7 @@ import { IMAGE_RE, joinImages, splitImages } from "@/lib/attachments"
 import { AVATAR_STYLES } from "@/lib/kanban-data"
 import { api } from "@/lib/api"
 import type { AgentInput, TelegramSettings } from "@/lib/api"
-import { AGENT_EFFORTS, AGENT_TIERS, AVATAR_TONES, MAX_SUPERVISIONS, RUN_TIMEOUT_MINUTES } from "@/lib/types"
+import { AGENT_EFFORTS, AGENT_TIERS, AVATAR_TONES, MAX_SUPERVISIONS, RUN_TIMEOUT_MINUTES, WORKER_MEMORY_WARN_MB } from "@/lib/types"
 import type {
   AgentEffort,
   AgentTier,
@@ -50,6 +50,7 @@ import type {
   Run,
   Task,
   TaskThread,
+  WorkerMemory,
   WorkerStatus,
 } from "@/lib/types"
 import { taskRef } from "@/lib/task-ref"
@@ -3242,11 +3243,31 @@ function workerLine(worker: WorkerStatus | null, inUse: Set<string>): { tone: "g
   const engines = Object.entries(worker.engines)
   const missing = engines.filter(([e, v]) => !v && inUse.has(e)).map(([e]) => ENGINE_LABELS[e as AgentEngine] ?? e)
   const found = engines.filter(([, v]) => v).map(([e, v]) => `${ENGINE_LABELS[e as AgentEngine] ?? e} ${v}`)
+  const memory = memoryLine(worker.memory)
   if (worker.mode === "stub") return { tone: "warn", text: "Worker online in stub mode — agents answer without a model (CS_AGENT_MODE=stub)" }
   if (missing.length > 0) {
     return { tone: "warn", text: `Worker online · ${found.join(" · ") || "no CLI found"} · missing: ${missing.join(", ")} — install and log in, the worker re-checks every minute` }
   }
-  return { tone: "good", text: `Worker online · ${found.join(" · ") || "live"}` }
+  if (memory.warn) return { tone: "warn", text: `Worker online · ${found.join(" · ") || "live"} · ${memory.text}` }
+  return { tone: "good", text: `Worker online · ${found.join(" · ") || "live"}${memory.text ? ` · ${memory.text}` : ""}` }
+}
+
+/** "memory 1.3 GB (7 processes)", and the restart hint once it grows past the threshold. */
+function memoryLine(memory: WorkerMemory | null): { warn: boolean; text: string } {
+  if (!memory) return { warn: false, text: "" }
+  const gb = (mb: number) => `${(mb / 1024).toFixed(mb >= 10240 ? 0 : 1)} GB`
+  const base = `memory ${gb(memory.totalMb)} (${memory.processes} process${memory.processes === 1 ? "" : "es"})`
+  const leftovers =
+    memory.leftovers > 0
+      ? `${memory.leftovers} orphaned agent process${memory.leftovers === 1 ? "" : "es"} on this Mac holding ${gb(memory.leftoverMb)} — not the worker's any more, kill them by hand`
+      : ""
+  if (memory.totalMb >= WORKER_MEMORY_WARN_MB) {
+    return {
+      warn: true,
+      text: `${base} — more than a few agents need: quit and reopen Creative Space when no card is in work${leftovers ? `; ${leftovers}` : ""}`,
+    }
+  }
+  return { warn: memory.leftovers > 0, text: leftovers ? `${base}; ${leftovers}` : base }
 }
 
 function StopRunButton({ runId, requested, onStopped }: { runId: number; requested: boolean; onStopped: () => void }) {

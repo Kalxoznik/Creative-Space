@@ -315,8 +315,11 @@ agents/worker.mjs ── claim / log / reply / move ────────┘
 - `agents/worker.mjs` — reads the agents from the board, polls `/api/agents/claim` for each,
   runs the agent through its engine's adapter, posts the reply as the agent and applies the
   `ACTIONS: {...}` line from the reply (`move`, `create`, `needs: "owner"`, or `assign` /
-  `order` / `blocked_by` for a dispatch). Heartbeats to `/api/agents/heartbeat` every 5 s with the CLIs it found; polls a
-  running run for the Stop flag; runs the board's check command before a coder's hand-off. Adapters: `stub` (no model), `claude` (`claude -p`; the Architect gets read-only
+  `order` / `blocked_by` for a dispatch). Heartbeats to `/api/agents/heartbeat` every 5 s with the CLIs it found and
+  what it and everything it started weigh (the Agents page shows the figure and asks for a restart
+  above 8 GB); polls a running run for the Stop flag; runs the board's check command before a
+  coder's hand-off. Every CLI leads its own process group, and a timeout, Stop or quit kills the
+  group — the agent's tests and anything else it started go with it. Adapters: `stub` (no model), `claude` (`claude -p`; the Architect gets read-only
   tools, coders can edit and run git/npm/node), `codex` (`codex exec`, workspace-write for
   coders, read-only for the Architect). The role prompts live in `agents/prompts/` — edit
   them to change how the agents behave; `dispatch.md` is what the Architect gets for the queue.

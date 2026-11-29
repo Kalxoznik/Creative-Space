@@ -115,7 +115,21 @@ export type WorkerStatus = {
   seenAt: string | null
   /** CLI version per engine the worker checked; null = not found / not runnable. */
   engines: Record<string, string | null>
+  /** What the worker and everything it started weigh (its last heartbeat); null when unknown. */
+  memory: WorkerMemory | null
 }
+
+export type WorkerMemory = {
+  /** Resident memory of the worker, the agent CLIs and whatever they started, in MB. */
+  totalMb: number
+  processes: number
+  /** Agent-like processes on this machine whose parent is gone — what a killed run used to leave behind. */
+  leftovers: number
+  leftoverMb: number
+}
+
+/** Above this the board asks for a restart: a few agents with their tests need a fraction of it. */
+export const WORKER_MEMORY_WARN_MB = 8192
 
 export type AgentStatus = {
   runId: number

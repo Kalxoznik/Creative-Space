@@ -47,7 +47,8 @@ import {
 import { runStub } from "./adapters/stub.mjs"
 import { runClaude } from "./adapters/claude.mjs"
 import { runCodex } from "./adapters/codex.mjs"
-import { runCommand } from "./adapters/process.mjs"
+import { activeGroups, runCommand } from "./adapters/process.mjs"
+import { processTree } from "./memory.mjs"
 import { createNotificationService } from "./notification-service.mjs"
 import { COMMIT_SUBJECT_MAX, sleep, taskRef } from "./lib.mjs"
 
@@ -461,7 +462,9 @@ export async function execute(agent, context) {
   console.log(`[worker] ▶ ${label} (${run.trigger}) "${task.title}"`)
 
   // The Stop button sets cancelRequested on the run; we poll for it and abort the CLI.
+  // Registered so a quit of the worker stops every run the same way (see the signal handlers).
   const stop = new AbortController()
+  activeStops.add(stop)
   const watcher = setInterval(() => {
     call("GET", `/api/agents/runs/${run.id}`)
       .then((latest) => {
@@ -1007,20 +1010,33 @@ export async function execute(agent, context) {
   } finally {
     clearInterval(watcher)
     clearTimeout(deadlineTimer)
+    activeStops.delete(stop)
   }
 }
+
+/** The Stop controllers of the runs in flight — aborted together when the worker is told to quit. */
+const activeStops = new Set()
 
 // --- main loop ---------------------------------------------------------------
 
 let stopping = false
 let pauseUntil = 0
-process.on("SIGINT", () => {
+/**
+ * Quit: stop every run in flight, which kills each agent CLI with the whole process group it
+ * leads (its tests, a server it started). The CLIs are not in the worker's own group any more,
+ * so a signal to the worker alone would leave them running — that was how memory piled up.
+ */
+function quit(signal) {
   stopping = true
-  console.log("\n[worker] stopping after the current run(s)…")
-})
-process.on("SIGTERM", () => {
-  stopping = true
-})
+  if (activeStops.size > 0) {
+    console.log(`\n[worker] ${signal}: stopping ${activeStops.size} run(s)…`)
+    for (const stop of activeStops) if (!stop.signal.aborted) stop.abort("the worker is quitting")
+  } else {
+    console.log(`\n[worker] ${signal}: stopping…`)
+  }
+}
+process.on("SIGINT", () => quit("SIGINT"))
+process.on("SIGTERM", () => quit("SIGTERM"))
 
 async function fetchAgents() {
   const { agents } = await call("GET", "/api/agents")
@@ -1077,8 +1093,12 @@ async function heartbeat(agents, { force = false } = {}) {
     lastCliCheck = Date.now()
   }
   lastBeat = now
+  // What the worker and everything it started weigh right now — the board shows it, and warns
+  // when it grows past what a few agents need (a run that left processes behind, a server an
+  // agent started). Measured with `ps`; null where that is not available.
+  const memory = await processTree(activeGroups).catch(() => null)
   try {
-    await call("POST", "/api/agents/heartbeat", { mode: MODE, engines })
+    await call("POST", "/api/agents/heartbeat", { mode: MODE, engines, memory })
   } catch {
     // the poll loop will notice the board is gone
   }

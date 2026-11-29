@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **A run's processes die with the run** — each agent CLI now leads its own process group and a
+  timeout, Stop or the app quitting kills the whole group: the agent's tests, a server it
+  started, a test worker left hanging. A CLI that exits leaving something behind is swept, and a
+  leftover holding the run's output is killed after a short grace instead of stalling the run.
+  Before, only the CLI itself was killed and whatever it had spawned stayed alive — for days.
+- **Memory on the Agents page** — the worker reports what it and everything it started weigh
+  (*memory 1.3 GB (7 processes)*); above 8 GB the line asks for a restart when no card is in
+  work, and orphaned agent-like processes on the machine are counted with their size.
+
 ## 0.2.1 — 2026-11-25
 
 - **Up to six coders at once** — *Max coders at once* (Board details) goes to 6, not 3. Existing
