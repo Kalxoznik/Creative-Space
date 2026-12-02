@@ -198,6 +198,15 @@ export async function buildPrompt(role, context) {
   lines.push(formatThread(thread, members))
   lines.push("")
 
+  // The board merged the main branch into this card's branch just before the run and it did not
+  // apply cleanly (agents/worker.mjs, `bringBaseIn`): whatever the run is for, this comes first.
+  if (context.merge && context.merge.conflicts.length > 0) {
+    const { base, conflicts } = context.merge
+    lines.push(
+      `Before this run the board merged ${base} — the main branch, with other cards' finished work — into this card's branch, and ${conflicts.length} file(s) conflicted: ${conflicts.join(", ")}. The merge is in progress in this folder (\`git status\` shows it). Resolve every conflict first so that both sides' intent survives — the other work is finished work, not something to undo, and neither is yours — and remove every conflict marker. Do not commit, abort the merge or rebase: leave the resolved merge in the working tree, the board commits it. Then carry on with what this run is for.`
+    )
+    lines.push("")
+  }
   if (run.trigger === "dispatch" && queue) {
     // A blocker may sit in either list (or be archived by now) — fall back to the raw id.
     const refs = new Map([...queue.ready, ...queue.inProgress].map((card) => [card.id, card.ref]))
@@ -636,15 +645,11 @@ function parseSize(value) {
  * May this run put the card into Done? Closing a card is the owner's call: the Architect does
  * it only as the owner's hand, in the run its own untagged message started (`owner:<id>`).
  */
-function mayClose(role, trigger) {
-  return role !== "architect" || trigger.startsWith("owner:")
-}
-
 /**
  * One parsed ACTIONS object → what the board should do: `{ actions, decision, problem }`.
  * `problem` says in words what was wrong with it, so a miss can be logged instead of guessed at.
  */
-function interpret(parsed, { role = "", trigger = "" } = {}) {
+function interpret(parsed) {
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     return { actions: [], decision: null, problem: "the ACTIONS payload is not a JSON object" }
   }
@@ -686,10 +691,12 @@ function interpret(parsed, { role = "", trigger = "" } = {}) {
     else problems.push(`"reassign" must name the coder who takes the card over, by handle`)
   }
 
+  // A `"move": "done"` is the board's business, for the Architect as for a coder: with Autopilot
+  // the Architect's closes the card, otherwise it stops in Review unless the owner asked for Done
+  // (`updateTask` in the store). It used to be dropped here on every run but the owner's own
+  // message — and the owner's answers come in with an @architect tag, so it was dropped on them too.
   const move = typeof object.move === "string" ? object.move.trim().toLowerCase() : ""
-  if (move === "done" && !mayClose(role, trigger)) {
-    problems.push(`"move": "done" — a card is closed by the owner, or by the Architect when the owner asks it to`)
-  } else if (move && MOVE_TARGETS.has(move)) actions.push({ type: "move", to: move })
+  if (move && MOVE_TARGETS.has(move)) actions.push({ type: "move", to: move })
   else if (object.move !== undefined) {
     problems.push(`"move": ${JSON.stringify(object.move)} is not one of ${[...MOVE_TARGETS].join(", ")}`)
   }
@@ -746,10 +753,10 @@ function interpret(parsed, { role = "", trigger = "" } = {}) {
  * notification carries, null when the agent wrote none.
  *
  * `trigger` is the run's trigger: it decides how much an unmarked JSON object at the end of
- * the reply is allowed to do (see below). `role` plus the trigger decide whether a `move` to
- * Done is the agent's to make (`mayClose`).
+ * the reply is allowed to do (see below). `role` is accepted for the callers' sake; what a
+ * `move` means for whom is the board's decision (`updateTask` in the store).
  */
-export function parseReply(raw, { trigger = "", role = "" } = {}) {
+export function parseReply(raw, { trigger = "" } = {}) {
   const text = (raw ?? "").trim()
   const lines = text.split("\n")
   let actions = []
@@ -769,7 +776,7 @@ export function parseReply(raw, { trigger = "", role = "" } = {}) {
       if (!candidate.bare) problem ??= `the ACTIONS payload is not valid JSON (${error})`
       continue
     }
-    const read = interpret(value, { role, trigger })
+    const read = interpret(value)
     if (candidate.bare) {
       // Nobody wrote the marker here — this is a guess at a dropped `ACTIONS:`, so it may
       // only do the one thing that cannot be a quoted example: a queue decision on a

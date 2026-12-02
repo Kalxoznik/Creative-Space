@@ -9,12 +9,14 @@ import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import {
+  bringBaseIn,
   changedPaths,
   cloneNodeModules,
   commitRun,
   diskUsage,
   git,
   gitSnapshot,
+  inMerge,
   parseSnapshot,
   serializeSnapshot,
   trackedLeftovers,
@@ -241,4 +243,43 @@ test("a fresh worktree gets the repository's node_modules cloned, only when it i
   await run(bare, "worktree", "add", "-q", "-b", "cs/T-2", other, "main")
   assert.match((await cloneNodeModules(bare, other)).skipped, /not git-ignored/)
   assert.match((await cloneNodeModules(other, other)).skipped, /no node_modules/)
+})
+
+// The board brings main into a card's worktree before a coder's run (`bringBaseIn`): a Codex
+// coder cannot write to `.git` from its sandbox (ML-621, ML-627, ML-630 — every `git merge main`
+// failed on a lock file), and no coder should have to.
+test("bringBaseIn: up to date, merged and committed, conflicts left for the agent, refused on dirty overlap", async () => {
+  const repo = await repoWith({ "a.txt": "base\n", "b.txt": "base\n" })
+  const tree = path.join(`${repo}.worktrees`, "T-3")
+  await run(repo, "worktree", "add", "-q", "-b", "cs/T-3", tree, "main")
+  await run(tree, "config", "user.email", "coder@example.com")
+  await run(tree, "config", "user.name", "Coder")
+  assert.deepEqual(await bringBaseIn(tree, "main"), { upToDate: true })
+
+  // main moves on in another file: merged and committed, the worktree is clean afterwards.
+  await write(repo, { "b.txt": "owner\n" })
+  await run(repo, "commit", "-q", "-am", "owner's commit")
+  const merged = await bringBaseIn(tree, "main")
+  assert.equal(merged.merged, true, JSON.stringify(merged))
+  assert.equal(await fs.readFile(path.join(tree, "b.txt"), "utf8"), "owner\n")
+  assert.equal((await run(tree, "status", "--porcelain")).stdout, "")
+  assert.equal(await inMerge(tree), false)
+
+  // Both sides change the same line: the merge is left in progress with the conflict to resolve.
+  await write(tree, { "a.txt": "card\n" })
+  await run(tree, "commit", "-q", "-am", "card's commit")
+  await write(repo, { "a.txt": "owner\n" })
+  await run(repo, "commit", "-q", "-am", "owner's second commit")
+  const conflicted = await bringBaseIn(tree, "main")
+  assert.deepEqual(conflicted, { conflicts: ["a.txt"] })
+  assert.equal(await inMerge(tree), true)
+  assert.deepEqual(await bringBaseIn(tree, "main"), { already: true })
+  await run(tree, "merge", "--abort")
+
+  // Uncommitted edits in a file the merge would touch: git refuses, and nothing changes.
+  await write(tree, { "a.txt": "half-done\n" })
+  const refused = await bringBaseIn(tree, "main")
+  assert.ok(refused.failed, JSON.stringify(refused))
+  assert.equal(await fs.readFile(path.join(tree, "a.txt"), "utf8"), "half-done\n")
+  assert.equal(await inMerge(tree), false)
 })

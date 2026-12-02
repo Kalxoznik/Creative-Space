@@ -512,3 +512,114 @@ describe("app project folders", () => {
     await assert.rejects(buildPrompt("coder", context), /Choose an absolute project folder/)
   })
 })
+
+// Before a coder's run in a worktree that already exists, the board brings main into it — outside
+// the agent's sandbox (ML-621/627/630: a Codex coder cannot write to `.git`). The conflict case
+// is left for the agent with a line in its prompt (`context.merge`).
+describe("main is brought into the card's worktree before a coder run", () => {
+  const stub = ENGINES.stub
+  afterEach(() => {
+    ENGINES.stub = stub
+  })
+  const quiet = () => Promise.resolve()
+  const coder = { id: "coder", handle: "coder", name: "Board Claude", agentRole: "coder", agent: { engine: "stub" } }
+
+  async function repoWithWorktree() {
+    const repo = await fs.mkdtemp(path.join(os.tmpdir(), "cs-worker-"))
+    const run = (...args) => git(repo, args, { log: quiet })
+    await run("init", "-q", "-b", "main")
+    await run("config", "user.email", "coder@example.com")
+    await run("config", "user.name", "Coder")
+    await fs.writeFile(path.join(repo, "a.txt"), "base\n")
+    await fs.writeFile(path.join(repo, "b.txt"), "base\n")
+    await run("add", "-A")
+    await run("commit", "-q", "-m", "base")
+    const tree = path.join(`${repo}.worktrees`, "BI-91")
+    await run("worktree", "add", "-q", "-b", "cs/BI-91", tree, "main")
+    await git(tree, ["config", "user.email", "coder@example.com"], { log: quiet })
+    await git(tree, ["config", "user.name", "Coder"], { log: quiet })
+    return { repo, tree, run }
+  }
+
+  async function runOn(repo, tree) {
+    let seen = null
+    ENGINES.stub = async (role, context) => {
+      seen = context
+      return { reply: "Looked, nothing to do.", actions: [] }
+    }
+    const calls = board(() => null)
+    await execute(coder, {
+      run: { id: 8, trigger: "mention:5" },
+      task: { id: "t_1", number: 91, title: "A card", worktree: { branch: "cs/BI-91", path: tree, base: "main" } },
+      board: { id: "b_1", key: "BI", repoPath: repo, parallelWork: true, columns: [] },
+    })
+    return { calls, seen }
+  }
+
+  it("merges and commits a clean move of main, and says so in the chat", async () => {
+    const { repo, tree, run } = await repoWithWorktree()
+    await fs.writeFile(path.join(repo, "b.txt"), "owner\n")
+    await run("commit", "-q", "-am", "owner's commit")
+    const { calls, seen } = await runOn(repo, tree)
+    assert.equal(await fs.readFile(path.join(tree, "b.txt"), "utf8"), "owner\n")
+    assert.equal((await git(tree, ["status", "--porcelain"], { log: quiet })).stdout, "")
+    const note = calls.find((c) => c.path === "/api/tasks/t_1/messages" && c.body.kind === "system" && /merged `main` into `cs\/BI-91` before Board Claude's run/.test(c.body.text))
+    assert.ok(note, "the chat was not told")
+    assert.equal(seen.merge, undefined)
+  })
+
+  it("leaves a conflicting merge in progress and tells the agent in its prompt context", async () => {
+    const { repo, tree, run } = await repoWithWorktree()
+    await fs.writeFile(path.join(tree, "a.txt"), "card\n")
+    await git(tree, ["commit", "-q", "-am", "card's commit"], { log: quiet })
+    await fs.writeFile(path.join(repo, "a.txt"), "owner\n")
+    await run("commit", "-q", "-am", "owner's commit")
+    const { seen } = await runOn(repo, tree)
+    assert.deepEqual(seen.merge, { base: "main", conflicts: ["a.txt"] })
+    assert.equal((await git(tree, ["rev-parse", "--verify", "--quiet", "MERGE_HEAD"], { log: quiet })).code, 0, "the merge is still in progress")
+  })
+})
+
+// The Architect approving a card on a run that is not the review of a hand-off — a mention, the
+// owner's nudge — runs the board's check first: the hand-off's check did not cover what is in the
+// folder now. Failed, the approval is dropped and the card stays.
+describe("the Architect's approval outside the hand-off's review runs the check", () => {
+  const stub = ENGINES.stub
+  afterEach(() => {
+    ENGINES.stub = stub
+  })
+  const architect = { id: "architect", handle: "architect", name: "Architect", agentRole: "architect", agent: { engine: "stub" } }
+
+  async function approve(checkCommand, trigger = "mention:3") {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "cs-worker-"))
+    ENGINES.stub = async () => ({ reply: "Looks good, closing it.", actions: [{ type: "move", to: "review" }] })
+    const calls = board(() => null)
+    await execute(architect, {
+      run: { id: 9, trigger },
+      task: { id: "t_1", number: 92, title: "A card" },
+      board: { id: "b_1", key: "BI", repoPath: dir, checkCommand, columns: [] },
+    })
+    return calls
+  }
+  const moved = (calls) => calls.find((c) => c.method === "PATCH" && c.path === "/api/tasks/t_1" && c.body.columnRole === "review")
+  const system = (calls, re) => calls.find((c) => c.path === "/api/tasks/t_1/messages" && c.body.kind === "system" && re.test(c.body.text))
+
+  it("passes: the move stands and the chat notes the check", async () => {
+    const calls = await approve("true")
+    assert.ok(moved(calls), "the approval did not land")
+    assert.ok(system(calls, /^Check passed before closing: true$/))
+  })
+
+  it("fails: the move is dropped, the reply still lands, and the chat says why", async () => {
+    const calls = await approve("false")
+    assert.equal(moved(calls), undefined)
+    assert.ok(calls.find((c) => c.path === "/api/tasks/t_1/messages" && c.body.kind !== "system" && /Looks good/.test(c.body.text)), "the reply was not posted")
+    assert.ok(system(calls, /^Check failed \(exit 1\): `false` — Architect approved the card, but it stays where it is until the check passes\./))
+    assert.ok(calls.find((c) => c.method === "PATCH" && c.path === "/api/agents/runs/9" && c.body.status === "done"))
+  })
+
+  it("is not run on the hand-off's own review, which the coder's check already covered", async () => {
+    const calls = await approve("false", "review")
+    assert.ok(moved(calls), "the review run's approval must not be held by a check")
+  })
+})

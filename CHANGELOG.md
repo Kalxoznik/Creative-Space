@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased
+
+- **The Architect's approval closes the card on whichever run it comes** — with Autopilot on, "to
+  Review" or "to Done" from the board's Architect takes a card in In progress or Review to Done,
+  whether the Architect was woken by the coder's hand-off, a mention, the owner's nudge or a reply.
+  It used to count only on the hand-off's own review run; on any other the card sat until a human
+  moved it. An approval that is not that review runs the board's check first (failed: the card
+  stays, the output is in the chat). Autopilot off: "to Done" stops in Review unless the owner
+  asked for Done.
+- **Done commits what is uncommitted** — when a card's worktree is landed, whatever is still
+  uncommitted in it is committed on its branch first, as the board, and the chat says what (never
+  again "merged, nothing new" with the fix still in the folder). A commit git refuses stops the
+  landing with the reason.
+- **Review is still the agents' column** — the Architect's "@coder, please fix" in Review wakes
+  the coder; a coder's hand-off from Review (or from Ready / Backlog, where a hand drag left it)
+  queues the review and brings the card into In progress; a drag into Review keeps the review that
+  was waiting, and asks the Architect for one when none was. Only Done is closed to agents.
+- **Dependencies hold** — a card that waits for another gets no coder run from anything (a
+  dispatch, a mention, a drag into In progress; a run queued earlier waits at the claim, with the
+  reason on the badge). When the blocker is done or archived its "waits for" edges go by
+  themselves, each dependent says so, and one waiting in In progress gets its run. A move out of
+  In progress to Ready or Backlog stops the coder's run in flight.
+- **A split keeps its parts in the queue** — the Architect's cards made from a card in Ready or In
+  progress go to Ready, one after another (`"column": "backlog"` holds them for the owner); parts
+  of a Backlog card stay in Backlog as before.
+- **Main comes into the worktree before every coder run** — a worktree that already exists gets
+  the main branch merged in by the board, outside the agent's sandbox (a Codex coder cannot write
+  to `.git`); a clean merge is committed and noted in the chat, a conflicting one is left in
+  progress with the files named in the agent's instructions, and a merge git refuses (uncommitted
+  edits in the way) is skipped with a line in the run log.
+
 ## 0.2.2 — 2026-11-29
 
 - **A run's processes die with the run** — each agent CLI now leads its own process group and a

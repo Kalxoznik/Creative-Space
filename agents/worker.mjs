@@ -32,6 +32,7 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import {
+  bringBaseIn,
   changedPaths,
   commitRun,
   cloneNodeModules,
@@ -283,7 +284,7 @@ async function openWorktree(agent, context, plan, { log, signal }) {
     if (made.fresh) await discardWorktree(repo, made)
     throw error
   }
-  return { branch: made.branch, path: made.path, base: made.base, made: true }
+  return { branch: made.branch, path: made.path, base: made.base, made: true, fresh: made.fresh }
 }
 
 function formatBytes(bytes) {
@@ -538,6 +539,32 @@ export async function execute(agent, context) {
       else if (merge.upToDate) await logger.log(`[worker] ${worktree.branch} already has ${worktree.base} in it\n`)
       else if (merge.already) await logger.log(`[worker] a merge of ${worktree.base} is already under way in ${workdir}\n`)
       else await logger.log(`[worker] merging ${worktree.base} into ${worktree.branch}: ${merge.conflicts.length} file(s) to resolve\n`)
+    } else if (agent.agentRole === "coder" && worktree && !worktree.fresh && worktree.base) {
+      // Every other run in a worktree that already existed starts from the current main branch:
+      // the board merges it in here, outside the agent's sandbox — a Codex coder cannot touch
+      // `.git`, and no coder should have to. Clean: committed, and the agent just sees current
+      // code. Conflicts: left in progress for the agent, which the prompt tells (`context.merge`).
+      const merge = await bringBaseIn(workdir, worktree.base, { log: logger.log, signal: stop.signal })
+      if (stop.signal.aborted) throw new Error("stopped")
+      if (merge.failed) {
+        await logger.log(`[worker] could not bring ${worktree.base} into ${worktree.branch} — the run goes on without it:\n${merge.failed}\n`)
+      } else if (merge.upToDate) {
+        await logger.log(`[worker] ${worktree.branch} already has ${worktree.base} in it\n`)
+      } else if (merge.already) {
+        await logger.log(`[worker] a merge of ${worktree.base} is already under way in ${workdir}\n`)
+      } else if (merge.merged) {
+        await logger.log(`[worker] merged ${worktree.base} into ${worktree.branch} before the run (${merge.sha})\n`)
+        await tolerate("noting the merge", () =>
+          call("POST", `/api/tasks/${encodeURIComponent(task.id)}/messages`, {
+            authorId: agent.id,
+            kind: "system",
+            text: `The board merged \`${worktree.base}\` into \`${worktree.branch}\` before ${agent.name}'s run (\`${merge.sha}\`).`,
+          })
+        )
+      } else {
+        await logger.log(`[worker] merging ${worktree.base} into ${worktree.branch} before the run: ${merge.conflicts.length} file(s) conflict — the agent resolves them first\n`)
+        context = { ...context, merge: { base: worktree.base, conflicts: merge.conflicts } }
+      }
     }
     deadlineTimer = setTimeout(
       () => deadline.abort(`run timeout after ${Math.round(timeoutMs / 60000)} min`),
@@ -587,6 +614,44 @@ export async function execute(agent, context) {
       actions = actions.filter((a) => a.type !== "move")
     }
     let checkNote = null
+
+    // The Architect approving a card ("to Review" / "to Done") on a run that is not the review of
+    // a hand-off — a mention, the owner's nudge, a reply: the hand-off's check did not cover what
+    // is in the folder now, so the check runs here first. Failed, the approval is dropped and the
+    // card stays with the output in its chat.
+    const approving =
+      agent.agentRole === "architect" &&
+      run.trigger !== "review" &&
+      actions.some((a) => a.type === "move" && (a.to === "review" || a.to === "done"))
+    if (approving && board.checkCommand) {
+      const { code, output } = await runShell("check", board.checkCommand, workdir, { log: logger.log, signal: stop.signal })
+      if (stop.signal.aborted) throw new Error("stopped")
+      if (code === 0) {
+        await logger.log("[worker] check passed — the approval stands\n")
+        checkNote = `Check passed before closing: ${board.checkCommand}`
+      } else {
+        await logger.log(`[worker] check failed (exit ${code}) — the approval is dropped, the card stays where it is\n`)
+        actions = actions.filter((a) => !(a.type === "move" && (a.to === "review" || a.to === "done")))
+        if (reply) {
+          await tolerate("the reply", () =>
+            call("POST", `/api/tasks/${encodeURIComponent(task.id)}/messages`, { authorId: agent.id, text: reply })
+          )
+        }
+        await tolerate("reporting the check", () =>
+          call("POST", `/api/tasks/${encodeURIComponent(task.id)}/messages`, {
+            authorId: agent.id,
+            kind: "system",
+            text:
+              `Check failed (exit ${code}): \`${board.checkCommand}\` — ${agent.name} approved the card, but it stays where it is until the check passes.` +
+              (output.trim() ? `\n\n\`\`\`\n${output.trim().slice(-4000)}\n\`\`\`` : ""),
+          })
+        )
+        await closeRun(run.id, "done", summaryOf(`Check failed (exit ${code}) — the approval was dropped`), logger)
+        clearInterval(watcher)
+        console.log(`[worker] ✔ ${label} (check failed on approval)`)
+        return
+      }
+    }
 
     // A coder hands a card to Review → the board's check command must pass first.
     const handingOff = agent.agentRole === "coder" && actions.some((a) => a.type === "move" && a.to === "review")

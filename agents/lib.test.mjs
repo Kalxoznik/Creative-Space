@@ -206,19 +206,13 @@ test("commit: an empty or over-long subject is refused, the move still goes thro
   assert.deepEqual(exact.actions[1], { type: "commit", subject: "x".repeat(72) })
 })
 
-test("the Architect closes a card only in the run the owner's own message started", () => {
+test("the Architect's \"move\": \"done\" reaches the board on every run — the board decides what it means", () => {
   const raw = `Closing.\n\nACTIONS: {"move": "done"}`
-  const asked = parseReply(raw, { trigger: "owner:42", role: "architect" })
-  assert.equal(asked.problem, null)
-  assert.deepEqual(asked.actions, [{ type: "move", to: "done" }])
-
-  const onItsOwn = parseReply(raw, { trigger: "review", role: "architect" })
-  assert.deepEqual(onItsOwn.actions, [])
-  assert.match(onItsOwn.problem, /closed by the owner/)
-  // Like any payload the board cannot use, the refused line stays in the reply and the worker
-  // logs why nothing happened.
-  assert.equal(onItsOwn.reply, raw)
-
+  for (const trigger of ["owner:42", "mention:43", "reply:44", "review"]) {
+    const parsed = parseReply(raw, { trigger, role: "architect" })
+    assert.equal(parsed.problem, null, trigger)
+    assert.deepEqual(parsed.actions, [{ type: "move", to: "done" }], trigger)
+  }
   // Everybody else is unchanged: a coder's move to Done is the board's business, not the parser's.
   const coder = parseReply(raw, { trigger: "column:in_progress", role: "coder" })
   assert.deepEqual(coder.actions, [{ type: "move", to: "done" }])

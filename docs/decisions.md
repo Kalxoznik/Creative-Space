@@ -1393,4 +1393,47 @@ server and its child were found running for 1 d 17 h — because a kill reached 
 own process; they are reported instead); a memory cap that kills runs (the restart hint is
 enough while the leak is closed); counting Electron's own helpers (not the worker's to know).
 
+## 2026-12-02 — The Architect's verdict counts on every run; Review stays open; blockers hold and clear themselves; main comes in before each coder run
+
+**Decision:** `updateTask`: the board Architect's "to Review" / "to Done" on a card in In progress
+or Review is its verdict whatever woke it — with Autopilot the card goes to Done; without, it
+stops in Review unless the run is the owner's untagged message (`owner:`), as before. The parser
+no longer drops the Architect's `"move": "done"`. The worker runs the board's check before an
+approval whose run is not the hand-off's `review` and drops the move when it fails. `landWorktree`
+commits what is uncommitted in the worktree (as the board, `<card>: work left uncommitted…`)
+before merging, and refuses to land when git refuses the commit. Only Done is closed to agents
+(`isClosedCard`); a coder's `"move": "review"` is a hand-off from any open column (a card left in
+Ready/Backlog by a drag comes into In progress with it, with no column run); a card dragged into
+Review keeps a queued review and gets one when none waits. `enqueueRun` queues no coder run on a
+card with an open blocker (the chat says what it waits for), `claimRun` holds one queued earlier,
+a mention does not drag a blocked card into In progress; `releaseBlocker` removes the edges when
+the blocker lands (or is done with nothing to land, or is archived), tells each dependent, and
+starts the run of one waiting in In progress. A move In progress → Ready/Backlog sets
+`cancel_requested` on the coder runs in flight. `createAgentTasks`: the parts of a card in Ready or
+In progress go to Ready (chained) unless `"column": "backlog"`. The worker calls `bringBaseIn`
+(`git merge --no-edit <base>`) in an existing worktree after the snapshot and before the engine —
+clean: committed and noted; conflicts: left in progress, `context.merge` tells the agent; refused:
+logged, the run goes on.
+
+**Why:** Motion Lab, 30 Nov. ML-626/627/632/640/641: the Architect wrote "closing the card" on a
+`mention:` run — the owner's answers arrive with an @architect tag — and the run log said `ACTIONS
+not understood: "move": "done"`; its "to Review" on such a run moved the card to Review and stopped,
+because the verdict counted only when the hand-off's review was the run in flight. ML-640: the
+coder left the fix uncommitted "for the board", the card was closed by hand, the board merged
+"nothing new" and kept the dirty worktree. ML-632: the Architect's "@coder_strong, please fix" in
+Review woke nobody (Review counted as finished), the coder's run kept going for 16 minutes after the
+Architect parked the card in Ready and handed off from there — a plain move to Review, no review
+queued. ML-624: mentions dragged a card into In progress three times while it waited for ML-618,
+each run ending empty. ML-628 and nine others kept "waits for" edges to merged cards until the owner
+cleared them. ML-627/628/629: the Architect's split of a card in work landed in Backlog and was moved
+to Ready by hand. ML-621/627/630: every `git merge main` by a Codex coder died on a lock file in
+`.git` — the sandbox keeps the gitdir read-only by design; BI-132 changed nothing in the adapter.
+
+**Rejected:** Keeping the verdict to the review run and re-queuing a review on every Architect
+mention (the Architect then reviews twice); cancelling a coder run on a blocked card at the claim
+(the card's chat would say nothing); clearing blocker edges at the move to Done (a landing that
+conflicts sends the blocker back, and `requeueDependents` needs the edges); rebasing the worktree
+onto main (rewrites the card's commits); updating open worktrees when a card lands (moves files
+under a run in flight — the merge happens between runs instead).
+
 <!-- Copy the block above for the next entry, above this line. -->

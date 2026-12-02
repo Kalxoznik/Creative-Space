@@ -474,6 +474,33 @@ export async function startMerge(repo, base, { log, signal } = {}) {
 }
 
 /**
+ * Bring `base` into the branch checked out in `repo` before a coder's run — the board's own git,
+ * outside the agent's sandbox: a Codex coder cannot write to `.git` at all (the worktree's gitdir
+ * lives in the main repository's `.git`), and a Claude coder had to be told to do it. A clean
+ * merge is committed right away (git's own merge commit); one that stops on conflicts is left in
+ * progress for the agent to resolve, exactly like `startMerge` — the prompt tells it so and the
+ * commit step concludes it. Resolves with { upToDate } | { merged, sha } | { conflicts } |
+ * { already } | { failed } — `failed` is git refusing to start (uncommitted edits in the way),
+ * and the run goes on without it.
+ */
+export async function bringBaseIn(repo, base, { log, signal } = {}) {
+  if (await inMerge(repo, { signal })) return { already: true }
+  if ((await git(repo, ["merge-base", "--is-ancestor", base, "HEAD"], { log: QUIET, signal })).code === 0) {
+    return { upToDate: true }
+  }
+  const merged = await git(repo, ["merge", "--no-edit", "--no-ff", base], { log: log ?? QUIET, signal })
+  if (merged.code === 0) {
+    const sha = await git(repo, ["rev-parse", "--short", "HEAD"], { log: QUIET, signal })
+    return { merged: true, sha: sha.code === 0 ? sha.stdout.trim() : null }
+  }
+  if (!(await inMerge(repo, { signal }))) {
+    return { failed: `${merged.stdout}${merged.stderr}`.trim() || `git merge exited with ${merged.code}` }
+  }
+  const unmerged = await git(repo, ["diff", "--name-only", "--diff-filter=U"], { log: QUIET, signal })
+  return { conflicts: unmerged.stdout.split("\n").filter(Boolean) }
+}
+
+/**
  * Tracked files still modified after the commit. They may be the owner's own edits — or work on
  * the card the commit failed to see (a lost "before" left six files behind on UG-39). Either way
  * the card's chat lists them: a commit that silently leaves work out is the failure to avoid.

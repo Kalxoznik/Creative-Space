@@ -112,13 +112,20 @@ describe("enqueueRun: one run per agent per card", () => {
     assert.equal(mentions(taskId).length, 1)
   })
 
-  it("an agent mentioning an agent on a reviewed card queues nothing; a human still wakes it", () => {
-    const taskId = card("A card already reviewed")
-    store.updateTask(taskId, { columnRole: "review" })
+  it("an agent mentioning an agent on a closed card queues nothing; a human still wakes it", () => {
+    const taskId = card("A card already closed")
+    store.updateTask(taskId, { columnRole: "done" })
     store.addMessage({ taskId, authorId: "architect", text: "@coder the commit is in" })
     assert.deepEqual(triggers(taskId), [])
 
     store.addMessage({ taskId, text: "@coder please take another look" })
+    assert.equal(mentions(taskId).length, 1)
+  })
+
+  it("in Review the card is still open: the Architect sending it back wakes the coder", () => {
+    const taskId = card("A card sent back in Review")
+    store.updateTask(taskId, { columnRole: "review" })
+    store.addMessage({ taskId, authorId: "architect", text: "@coder the hover does not replay — fix it" })
     assert.equal(mentions(taskId).length, 1)
   })
 })

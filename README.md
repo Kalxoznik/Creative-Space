@@ -158,7 +158,15 @@ Backlog  →  Ready  →  In progress      →  Review  →  Done
   In progress and that coder waits for you.
 - **The Architect's verdict decides.** Work left to do → it mentions the coder and the card
   stays in In progress. Good → it moves the card to Review, and that is your final look:
-  no agent runs in Review, moving to Done is yours.
+  moving to Done is yours. With *Autopilot* on (Board details) its approval closes the card
+  itself — on whichever run the Architect gives it, the hand-off's review or a message of yours;
+  an approval outside that review runs the check first. Review is still the agents' column: the
+  Architect sending a card back there wakes the coder, a coder's hand-off from Review queues the
+  review, and a card you drag into Review gets one. Only Done is closed to them.
+- **Waits for.** A card that waits for another (the Architect's dispatch, or the panel) gets no
+  coder run until the other is done — not from a drag, not from a mention — and when that card is
+  done or archived the wait clears by itself and the work starts. Dragging a card out of
+  In progress to Ready or Backlog stops the run on it.
 - **Check before Review.** A board can have a check command (Board details, e.g.
   `npm run typecheck && npm run lint`). The worker runs it in the project folder when a coder
   hands a card to Review; if it fails, nothing is committed, the card stays in In progress with
@@ -231,11 +239,14 @@ work** in Board details and every card in In progress gets its own copy of the p
 - **What runs together.** When it dispatches the queue, the Architect says which cards may run in
   parallel and which must wait for another (*after “…”*). A card waiting for a card with a
   worktree starts only once that card's branch has landed, so it is cut from a main branch that
-  already has it.
+  already has it. Before every coder run in a worktree that already exists, the board merges the
+  main branch into it (the agent never runs git for that — a sandboxed coder cannot); a clean
+  merge is committed and noted in the chat, a conflicting one is left for the agent to resolve.
 - **Landing.** When the card is released — Done, or the Architect's approval with *Next card
-  starts after: Architect approves it* — the board merges its branch into the branch it was cut
-  from, in the project's own checkout, and removes the worktree and the branch. The checkout must
-  be on that branch; if it is not, nothing is merged and the card's chat says why.
+  starts after: Architect approves it* — the board commits whatever is still uncommitted in the
+  worktree (the chat lists the files), merges its branch into the branch it was cut from, in the
+  project's own checkout, and removes the worktree and the branch. The checkout must be on that
+  branch; if it is not, nothing is merged and the card's chat says why.
 - **Conflicts.** A merge that does not apply cleanly is aborted — the main branch is untouched —
   and the card goes back to In progress to its coder, with the conflicting files. The worker
   starts merging the main branch into the card's branch, the coder resolves the conflict, and the

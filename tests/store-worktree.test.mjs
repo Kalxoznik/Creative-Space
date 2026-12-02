@@ -120,6 +120,25 @@ describe("Parallel work on: a card goes through its own worktree", () => {
     assert.equal(store.getTask(taskId).worktree, null)
   })
 
+  it("commits what is still uncommitted in the worktree before the merge, and says so", async () => {
+    // ML-640: the coder left the approved change uncommitted "for the board"; the board merged
+    // the branch ("nothing new"), kept the dirty worktree, and the fix was lost from main.
+    const repo = repoWith({ "app.txt": "base\n" })
+    useRepo(repo)
+    const taskId = workingCard("Left uncommitted")
+    const { made } = await openCard(repo, taskId)
+    write(made.path, { "app.txt": "fixed\n", "notes.txt": "new file\n" })
+
+    store.updateTask(taskId, { columnRole: "done" })
+    assert.equal(fs.readFileSync(path.join(repo, "app.txt"), "utf8"), "fixed\n")
+    assert.equal(fs.readFileSync(path.join(repo, "notes.txt"), "utf8"), "new file\n")
+    assert.equal(fs.existsSync(made.path), false, "nothing dirty was left, so the worktree went")
+    assert.equal(store.getTask(taskId).worktree, null)
+    const lines = store.listMessages(taskId).filter((m) => m.kind === "system").map((m) => m.text)
+    assert.ok(lines.some((t) => /^Committed `[0-9a-f]+` — 2 file\(s\) left uncommitted in the worktree, before merging:\n- `app.txt`\n- `notes.txt`/.test(t)), lines)
+    assert.match(git(repo, "log", "-1", "--format=%s", "main"), /^ML-\d+ “Left uncommitted”: work left uncommitted in the worktree$|^Merge|^BI-\d+|^CS-\d+/)
+  })
+
   it("leaves everything as it is when git refuses the merge for another reason", async () => {
     const repo = repoWith({ "app.txt": "base\n" })
     useRepo(repo)

@@ -234,20 +234,13 @@ describe("Autopilot", () => {
     }
   })
 
-  it("on: an Architect move to Review from any run but the hand-off review stays in Review", () => {
+  it("on: an Architect move to Review from a mention run closes the card too — the verdict counts on every run", () => {
     store.updateBoard(board.id, { autopilot: true })
     try {
-      // A supervise run: nothing was checked or committed behind this move.
-      const stuck = working("A stuck card the Architect calls finished")
-      store.finishRun(stuck.runId, { status: "done", summary: "Looked around, did nothing" })
-      const context = store.claimRun("architect")
-      assert.match(context.run.trigger, /^supervise:/)
-      store.updateTask(stuck.taskId, { columnRole: "review", actorId: "architect" })
-      store.finishRun(context.run.id, { status: "done" })
-      assert.equal(store.getTask(stuck.taskId).columnId, columnOf("review"))
-      finish(stuck.taskId)
-
-      // A mention run.
+      // ML-626/627/632/640/641: the owner's answers come in with an @architect tag, so the
+      // Architect's verdict on them used to stop in Review until a human moved the card. (The
+      // worker runs the board's check before such an approval; a supervise run's move is dropped
+      // by the worker before it reaches the board.)
       const mentioned = working("A card the owner asks about")
       store.addMessage({ taskId: mentioned.taskId, authorId: "coder", text: `@${owner().handle} is this enough?` })
       store.finishRun(mentioned.runId, { status: "done", summary: "Asked the owner" })
@@ -257,7 +250,8 @@ describe("Autopilot", () => {
       assert.match(asked.run.trigger, /^mention:/)
       store.updateTask(mentioned.taskId, { columnRole: "review", actorId: "architect" })
       store.finishRun(asked.run.id, { status: "done" })
-      assert.equal(store.getTask(mentioned.taskId).columnId, columnOf("review"))
+      assert.equal(store.getTask(mentioned.taskId).columnId, columnOf("done"))
+      assert.ok(store.listMessages(mentioned.taskId).some((m) => /Autopilot is on/.test(m.text)))
       finish(mentioned.taskId)
     } finally {
       store.updateBoard(board.id, { autopilot: false })

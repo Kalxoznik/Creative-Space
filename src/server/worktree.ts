@@ -20,7 +20,13 @@ import path from "node:path"
 export type CardWorktree = { branch: string; path: string; base: string }
 
 export type LandOutcome =
-  | { landed: true; how: "fast-forward" | "merge" | "nothing new"; kept: string | null }
+  | {
+      landed: true
+      how: "fast-forward" | "merge" | "nothing new"
+      kept: string | null
+      /** The board's own commit of what was still uncommitted in the worktree, made before the merge. */
+      saved: { sha: string; files: string[] } | null
+    }
   | { landed: false; reason: string; conflicts?: string[] }
 
 const GIT_TIMEOUT_MS = 60_000
@@ -35,10 +41,28 @@ function tail(text: string): string {
   return text.split("\n").slice(-12).join("\n")
 }
 
-export function landWorktree(repo: string, worktree: CardWorktree): LandOutcome {
+export function landWorktree(repo: string, worktree: CardWorktree, cardLabel = branchLabel(worktree.branch)): LandOutcome {
   const { branch, base } = worktree
   if (git(repo, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).code !== 0) {
     return { landed: false, reason: `the branch ${branch} does not exist` }
+  }
+  // Whatever is still uncommitted in the worktree is the card's work — the worker commits only at
+  // a hand-off, and a card closed on the Architect's word after a review round, or by hand, has
+  // its last changes sitting there. Merging the branch without them lands "nothing new" and the
+  // fix is lost from main (ML-640). Committed first, as the board; refused, nothing is merged.
+  let saved: { sha: string; files: string[] } | null = null
+  if (fs.existsSync(worktree.path)) {
+    const head = git(worktree.path, ["symbolic-ref", "--quiet", "--short", "HEAD"])
+    if (head.code === 0 && head.out === branch) {
+      const save = saveUncommitted(worktree.path, {
+        subject: `${cardLabel}: work left uncommitted in the worktree`,
+        body: "Committed by Creative Space when the card was closed, before merging its branch.",
+      })
+      if (save && "failed" in save) {
+        return { landed: false, reason: `the uncommitted work in the worktree could not be committed:\n${save.failed}` }
+      }
+      saved = save
+    }
   }
   // The merge happens in the board's own checkout, so that checkout must be on the base branch:
   // merging into whatever the owner happens to have checked out would land the card elsewhere.
@@ -77,10 +101,15 @@ export function landWorktree(repo: string, worktree: CardWorktree): LandOutcome 
   git(repo, ["worktree", "prune"])
   const removed = git(repo, ["worktree", "remove", worktree.path])
   if (removed.code !== 0 && fs.existsSync(worktree.path)) {
-    return { landed: true, how, kept: tail(removed.out) || "git worktree remove refused" }
+    return { landed: true, how, kept: tail(removed.out) || "git worktree remove refused", saved }
   }
   const deleted = git(repo, ["branch", "-d", branch])
-  return { landed: true, how, kept: deleted.code === 0 ? null : tail(deleted.out) }
+  return { landed: true, how, kept: deleted.code === 0 ? null : tail(deleted.out), saved }
+}
+
+/** `cs/ML-640` → `ML-640`: the card's name, for the commit the board makes on its branch. */
+function branchLabel(branch: string): string {
+  return branch.replace(/^cs\//, "")
 }
 
 // --- cleanup -------------------------------------------------------------------------------------
@@ -126,24 +155,23 @@ export function branchMerged(repo: string, branch: string, base: string): boolea
  * ignored files out; no hooks and no signing, nothing that can stop a save on the way out.
  * null = nothing to save; { failed } = there was, and git would not commit it.
  */
-function saveUncommitted(folder: string): { saved: true } | { failed: string } | null {
+function saveUncommitted(
+  folder: string,
+  message = {
+    subject: "Save uncommitted work before removing the card's worktree",
+    body: "Committed by Creative Space: the card left the work without landing.",
+  }
+): { sha: string; files: string[] } | { failed: string } | null {
   const status = git(folder, ["status", "--porcelain"])
   if (status.code !== 0) return { failed: tail(status.out) || "git status failed" }
   if (!status.out) return null
   const added = git(folder, ["add", "-A"])
   if (added.code !== 0) return { failed: tail(added.out) || "git add failed" }
-  const committed = git(folder, [
-    "-c",
-    "commit.gpgsign=false",
-    "commit",
-    "--no-verify",
-    "-q",
-    "-m",
-    "Save uncommitted work before removing the card's worktree",
-    "-m",
-    "Committed by Creative Space: the card left the work without landing.",
-  ])
-  return committed.code === 0 ? { saved: true } : { failed: tail(committed.out) || "git commit failed" }
+  const files = git(folder, ["diff", "--cached", "--name-only"]).out.split("\n").filter(Boolean)
+  const committed = git(folder, ["-c", "commit.gpgsign=false", "commit", "--no-verify", "-q", "-m", message.subject, "-m", message.body])
+  if (committed.code !== 0) return { failed: tail(committed.out) || "git commit failed" }
+  const sha = git(folder, ["rev-parse", "--short", "HEAD"])
+  return { sha: sha.code === 0 ? sha.out : "?", files }
 }
 
 /**

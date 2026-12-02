@@ -678,6 +678,16 @@ function boardAgents(boardId: string): Member[] {
 }
 
 /** The only agent allowed to dispatch, review or supervise this board. */
+function agentRoleOf(agentId: string): string | null {
+  const row = getDb().prepare("SELECT agent_role FROM members WHERE id = ?").get(agentId) as { agent_role: string | null } | undefined
+  return row?.agent_role ?? null
+}
+
+function agentNameOf(agentId: string): string {
+  const row = getDb().prepare("SELECT name FROM members WHERE id = ?").get(agentId) as { name: string } | undefined
+  return row?.name ?? agentId
+}
+
 function boardArchitect(boardId: string): Member | null {
   if (!architectEnabled(boardId)) return null
   const row = getDb().prepare(
@@ -783,16 +793,61 @@ function sameRepoBoardIds(boardId: string): string[] {
  * the worker can claim the dependent card's run.
  */
 function isBlocked(taskId: string): boolean {
+  return openBlockers(taskId).length > 0
+}
+
+/** The blockers of a card that are still open — see `isBlocked` — with their titles. */
+function openBlockers(taskId: string): Array<{ id: string; title: string }> {
   const rows = getDb()
     .prepare(
-      "SELECT t.id, t.archived, c.role, t.worktree_branch AS branch FROM task_blockers b JOIN tasks t ON t.id = b.blocked_by JOIN columns c ON c.id = t.column_id WHERE b.task_id = ?"
+      "SELECT t.id, t.title, t.archived, c.role, t.worktree_branch AS branch FROM task_blockers b JOIN tasks t ON t.id = b.blocked_by JOIN columns c ON c.id = t.column_id WHERE b.task_id = ? ORDER BY b.rowid"
     )
-    .all(taskId) as Array<{ id: string; archived: number; role: string; branch: string | null }>
-  return rows.some((r) => {
+    .all(taskId) as Array<{ id: string; title: string; archived: number; role: string; branch: string | null }>
+  return rows.filter((r) => {
     if (r.archived !== 0) return false
     if (r.branch) return !worktreeReleased(r.id)
     return r.role !== "review" && r.role !== "done" && !awaitingReview(r.id)
   })
+}
+
+/** `waits for “A”, “B”` — the open blockers of a card, for the chat and the badge. */
+function waitsFor(taskId: string): string {
+  return `waits for ${openBlockers(taskId).map((b) => `“${b.title}”`).join(", ")}`
+}
+
+/**
+ * The blocker is closed for good — Done with its work landed, or archived: the edges that pointed
+ * at it go, and each card that waited says so. `isBlocked` stopped counting it already; this is
+ * what keeps the "waits for" labels and the Architect's queue from showing cards that wait for
+ * nothing — they used to be cleared by hand, ten times a day. A dependent that sits in In progress
+ * with no run (its coder's run was refused while it waited, `enqueueRun`) gets its run now; one in
+ * Ready is the queue's to pull (`pullNextForCoders`), as after any move.
+ */
+function releaseBlocker(blockerId: string, boardId: string, why: string): string[] {
+  const db = getDb()
+  const dependents = (
+    db.prepare("SELECT task_id FROM task_blockers WHERE blocked_by = ?").all(blockerId) as Array<{ task_id: string }>
+  ).map((r) => r.task_id)
+  if (dependents.length === 0) return []
+  const blocker = db.prepare("SELECT title FROM tasks WHERE id = ?").get(blockerId) as { title: string } | undefined
+  db.prepare("DELETE FROM task_blockers WHERE blocked_by = ?").run(blockerId)
+  const inProgress = columnByRole(boardId, "in_progress")
+  for (const id of dependents) {
+    const row = db.prepare("SELECT column_id, archived FROM tasks WHERE id = ?").get(id) as
+      | { column_id: string; archived: number }
+      | undefined
+    if (!row || row.archived !== 0) continue
+    const still = isBlocked(id) ? ` It still ${waitsFor(id)}.` : ""
+    insertSystemMessage(id, `“${blocker?.title ?? blockerId}” ${why} — this card no longer waits for it.${still}`)
+    if (still || row.column_id !== inProgress || needsOwner(id)) continue
+    const pending = db
+      .prepare(
+        "SELECT 1 FROM agent_runs r JOIN members m ON m.id = r.agent_id WHERE r.task_id = ? AND m.agent_role = 'coder' AND r.status IN ('queued','running') LIMIT 1"
+      )
+      .get(id)
+    if (!pending) triggerColumnRuns(id, boardId, null, "in_progress", { note: `Its last blocker is ${why} — the work on it starts.` })
+  }
+  return dependents
 }
 
 /** Replace a card's blockers. Only cards on the same board; no self; edges that would close a cycle are dropped. */
@@ -983,6 +1038,14 @@ function enqueueRun(
   if (needsOwner(taskId) || projectBlocksRun(taskId)) return null
   // A design brief wakes an agent only when somebody names it.
   if (!trigger.startsWith("mention:") && isDesignBrief(taskId)) return null
+  // A card that waits for another card gets no coder run, whatever asked for it — a dispatch note,
+  // a mention, a drag into In progress: the work it waits for is not in its branch yet, and a run
+  // started anyway ends empty or lands in a conflict (ML-624, ML-632). The chat says what it waits
+  // for; the run comes when the last blocker closes (`releaseBlocker`).
+  if (isBlocked(taskId) && agentRoleOf(agentId) === "coder") {
+    insertSystemMessage(taskId, `This card ${waitsFor(taskId)} — ${agentNameOf(agentId)} starts on it when they are done.`)
+    return null
+  }
   const waiting = (
     busy === "always"
       ? db
@@ -1017,10 +1080,14 @@ function enqueueRun(
  * about the card sitting in In progress, finished, and its look at a card stuck there
  * (`SUPERVISE_TRIGGER`) — whoever moved it has dealt with that.
  */
-function cancelQueuedColumnRuns(taskId: string): void {
+function cancelQueuedColumnRuns(taskId: string, { keepReview = false }: { keepReview?: boolean } = {}): void {
+  // A card dragged to Review while its review waits in the Architect's queue is not a card that
+  // left the review behind: the verdict is still wanted there (ML-632, ML-640 — the review was
+  // cancelled by the drag, and nobody started until a human wrote).
+  const review = keepReview ? "" : ` OR trigger = '${REVIEW_TRIGGER}'`
   getDb()
     .prepare(
-      `UPDATE agent_runs SET status = 'cancelled', finished_at = ? WHERE task_id = ? AND status = 'queued' AND (trigger LIKE 'column:%' OR trigger = '${REVIEW_TRIGGER}' OR trigger LIKE '${SUPERVISE_TRIGGER}%')`
+      `UPDATE agent_runs SET status = 'cancelled', finished_at = ? WHERE task_id = ? AND status = 'queued' AND (trigger LIKE 'column:%'${review} OR trigger LIKE '${SUPERVISE_TRIGGER}%')`
     )
     .run(nowIso(), taskId)
 }
@@ -2296,7 +2363,13 @@ export function createAgentTasks(
 
   // Only the selected Architect controls this board's queue; consulting architects file notes.
   const isBoardArchitect = actor.id === boardArchitect(source.board_id)?.id
-  const wantsReady = text(input.column, 20).toLowerCase() === "ready"
+  const column = text(input.column, 20).toLowerCase()
+  // The parts of a card the owner already put to work (Ready or In progress) stay in the queue:
+  // they go to Ready, one after another, unless the Architect says Backlog. The parts of a Backlog
+  // card stay in Backlog, where the owner decides — as a coder's follow-up cards always do.
+  const sourceRole = columnRole(source.column_id)
+  const inQueue = sourceRole === "ready" || sourceRole === "in_progress"
+  const wantsReady = column === "ready" || (column !== "backlog" && inQueue)
   const readyColumn = wantsReady && isBoardArchitect ? columnByRole(source.board_id, "ready") : null
   // Subtasks of one big task are usually sequential, and two coders in one file is worse
   // than a queue — so chain them unless the Architect says they are independent.
@@ -2428,32 +2501,39 @@ export function updateTask(
       targetColumnId && ["review", "done"].includes(columnRole(targetColumnId))) {
     throw new ValidationError("Only the board's Architect can approve a card")
   }
+  const currentRole = columnRole(current.column_id)
+  const targetRole = targetColumnId != null ? columnRole(targetColumnId) : null
   // A coder saying "to Review" means it is done, not that the card changes column: the
-  // Architect reviews it where it is, and only its verdict can put the card in Review.
+  // Architect reviews it where it is, and only its verdict can put the card in Review. The same
+  // from a card already in Review (put there by hand, or sent back there): a hand-off is a
+  // hand-off in either column.
+  // A card the coder is on that sits in Ready or Backlog — moved there by hand while the run
+  // went on — comes into In progress with the hand-off: that is where a card under review is.
   const reviewer =
-    actor?.agentRole === "coder" &&
-    targetColumnId != null &&
-    columnRole(targetColumnId) === "review" &&
-    columnRole(current.column_id) === "in_progress"
+    actor?.agentRole === "coder" && targetRole === "review" && currentRole !== "done"
       ? boardArchitect(current.board_id)
       : null
-  if (reviewer) targetColumnId = null
-  // Autopilot: the Architect approving a hand-off (In progress → Review) is the last word on the
-  // card, and it goes on to Done. Off, the card waits in Review for the owner as it always has.
-  // Only the verdict on a hand-off counts (`reviewingHandOff`): that is the one move with a passed
-  // check and a commit behind it. The same move from a supervise run, a mention or the owner's
-  // message with no hand-off pending is the Architect's opinion of work nobody checked, and it
-  // stops in Review.
-  const autopilotDone =
+  if (reviewer) targetColumnId = currentRole === "in_progress" || currentRole === "review" ? null : columnByRole(current.board_id, "in_progress")
+  // The Architect's verdict — "to Review" (the work is good) or "to Done" — on a card in
+  // In progress or Review. Autopilot: the approval is the last word on the card, and it goes on to
+  // Done, whatever woke the Architect: the review of a hand-off, a mention, the owner's nudge
+  // (ML-626/627/632/640/641 — the verdict used to count only on the hand-off's own review run, and
+  // the card sat until a human moved it). The worker runs the board's check before an approval
+  // that is not that review, and the board commits what is uncommitted when it lands the card.
+  // Autopilot off: the card waits in Review for the owner as it always has; "to Done" closes it
+  // only when the owner asked for that (an `owner:` run).
+  const approving =
+    reviewer == null &&
     actor != null &&
     actor.id === boardArchitect(current.board_id)?.id &&
-    targetColumnId != null &&
-    columnRole(targetColumnId) === "review" &&
-    columnRole(current.column_id) === "in_progress" &&
-    reviewingHandOff(taskId, actor.id) &&
-    boardAutopilot(current.board_id)
-      ? columnByRole(current.board_id, "done")
-      : null
+    (targetRole === "review" || targetRole === "done") &&
+    (currentRole === "in_progress" || currentRole === "review")
+  let autopilotDone: string | null = null
+  if (approving && boardAutopilot(current.board_id)) {
+    autopilotDone = columnByRole(current.board_id, "done")
+  } else if (approving && targetRole === "done" && !(runningTrigger(taskId, actor.id) ?? "").startsWith("owner:")) {
+    targetColumnId = columnByRole(current.board_id, "review")
+  }
   if (autopilotDone) targetColumnId = autopilotDone
   const position = typeof patch.position === "number" && patch.position >= 0 ? Math.floor(patch.position) : null
   const moving = targetColumnId != null || position != null
@@ -2479,9 +2559,11 @@ export function updateTask(
     if (patch.archived !== undefined && !moving) {
       renumber(current.column_id)
     }
+    if (patch.archived === true && current.archived === 0) releaseBlocker(taskId, current.board_id, "was archived")
     let handedOff = false
     if (reviewer) {
-      // The card stays put; the coder is free as soon as the review is queued (`coderIsFree`).
+      // The card stays put (or comes into In progress from the queue, below); the coder is free as
+      // soon as the review is queued (`coderIsFree`).
       handedOff = true
       // A coder answering the review by fixing it woke the Architect with `reply:` a moment ago
       // (`wakeAsker`). The review reads the same thread, so that run would only read the same
@@ -2503,7 +2585,14 @@ export function updateTask(
         renumber(fromColumn)
         const fromRole = columnRole(fromColumn)
         const toRole = columnRole(toColumn)
-        cancelQueuedColumnRuns(taskId)
+        cancelQueuedColumnRuns(taskId, { keepReview: toRole === "review" || reviewer != null })
+        // Out of In progress and back into the queue, or parked: whoever moved it — the owner, the
+        // Architect on the owner's word ("stop work on ML-632 now") — means the work to stop. The
+        // coder's run is told to (the worker polls `cancelRequested`); it used to go on for a quarter
+        // of an hour and hand the card off from Ready, where a hand-off was a plain move.
+        if (fromRole === "in_progress" && (toRole === "ready" || toRole === "backlog") && reviewer == null) {
+          stopCoderRuns(taskId, actor?.name ?? null, toRole === "ready" ? "Ready" : "Backlog")
+        }
         // Only a card that left the work for good (Done, or parked in Backlog) starts its next
         // round from a fresh "before". Ready ↔ In progress ↔ Review is the same work going on —
         // an owner confirming a bigger scope by moving the card back to Ready used to wipe the
@@ -2516,7 +2605,13 @@ export function updateTask(
           insertSystemMessage(taskId, `Autopilot is on — ${actor?.name} approved the work, so the card goes straight to Done.`)
         }
         recordMove(current.board_id, taskId, fromRole, toRole, actor, patch.plain, autopilotDone != null)
-        triggerColumnRuns(taskId, current.board_id, fromRole, toRole, { actorName: actor?.name })
+        // A hand-off that brought the card in from the queue is not a card entering In progress to
+        // be worked on: no column run — the work is done and its review is queued above.
+        if (reviewer) insertSystemMessage(taskId, `The card came into In progress with ${actor?.name}'s hand-off.`)
+        else triggerColumnRuns(taskId, current.board_id, fromRole, toRole, { actorName: actor?.name, byHuman: actor == null })
+        // Closed with nothing to land: the cards that waited for it are free now. A card with a
+        // worktree frees them once its branch is in (`landIfReleased`).
+        if (toRole === "done" && !worktreeRecord(taskId)) releaseBlocker(taskId, current.board_id, "is done")
         if (fromRole === "review" && toRole === "in_progress") {
           bounceCard(taskId, current.board_id, actor, "it went from Review back to In progress")
         }
@@ -2551,6 +2646,20 @@ export function updateTask(
   }
   for (const id of pulled) emitChange({ scope: "thread", boardId: current.board_id, taskId: id })
   return getTask(taskId)
+}
+
+/** Ask the worker to stop the coder runs in flight on a card that just left In progress. */
+function stopCoderRuns(taskId: string, by: string | null, column: string): void {
+  const db = getDb()
+  const running = db
+    .prepare(
+      "SELECT r.id, m.name FROM agent_runs r JOIN members m ON m.id = r.agent_id WHERE r.task_id = ? AND r.status = 'running' AND r.cancel_requested = 0 AND m.agent_role = 'coder'"
+    )
+    .all(taskId) as Array<{ id: number; name: string }>
+  for (const run of running) {
+    db.prepare("UPDATE agent_runs SET cancel_requested = 1 WHERE id = ?").run(run.id)
+    insertSystemMessage(taskId, `${by ?? "Somebody"} moved the card to ${column} while ${run.name} was working on it — the run is stopped.`)
+  }
 }
 
 /** Put a card into a column at `position` (end when null) and renumber that column. */
@@ -2724,6 +2833,9 @@ function pullNextForCoders(
     const next = candidates.find(
       (task) =>
         !pulled.includes(task.id) &&
+        // The card being handed off is not the queue's to pull — it comes into In progress with the
+        // hand-off itself when it sat in the queue (`updateTask`).
+        task.id !== handedOff?.id &&
         !DESIGN_BRIEF_RE.test(task.title) &&
         cardIsFor(task.id, view, { pulling: true }) &&
         !isBlocked(task.id) &&
@@ -2825,7 +2937,7 @@ function triggerColumnRuns(
   boardId: string,
   fromRole: ColumnRole | null,
   toRole: ColumnRole,
-  { actorName, note }: { actorName?: string; note?: string } = {}
+  { actorName, note, byHuman = false }: { actorName?: string; note?: string; byHuman?: boolean } = {}
 ): void {
   if (fromRole === toRole) return
   const agents = boardAgents(boardId)
@@ -2851,17 +2963,21 @@ function triggerColumnRuns(
     let targets = agents.filter((a) => assigned.has(a.id))
     // Untagged card → the coder. Tagged with people only → it's theirs, no agent.
     if (targets.length === 0 && assigned.size === 0 && coder) targets = [coder]
-    for (const agent of targets) {
-      enqueueRun(taskId, agent.id, "column:in_progress")
-    }
-    if (targets.length > 0) {
+    // Only those whose run was queued: a blocked card's coder gets none (`enqueueRun` says why).
+    const woken = targets.filter((agent) => enqueueRun(taskId, agent.id, "column:in_progress") != null)
+    if (woken.length > 0) {
       insertSystemMessage(
         taskId,
-        note ?? `${moved("In progress")} — ${targets.map((a) => a.name).join(" and ")} picks it up.`
+        note ?? `${moved("In progress")} — ${woken.map((a) => a.name).join(" and ")} picks it up.`
       )
     }
-  } else if (toRole === "review" && actorName) {
-    insertSystemMessage(taskId, note ?? `${moved("Review")}.`)
+  } else if (toRole === "review") {
+    if (actorName) insertSystemMessage(taskId, note ?? `${moved("Review")}.`)
+    // A person putting a card in Review wants the Architect's verdict on it — a review of a
+    // hand-off still queued is kept (`cancelQueuedColumnRuns`), otherwise one is queued now.
+    if (byHuman && architect && enqueueRun(taskId, architect.id, REVIEW_TRIGGER) != null) {
+      insertSystemMessage(taskId, `${architect.name} reviews it here.`)
+    }
   } else if (toRole === "done" && actorName) {
     insertSystemMessage(taskId, note ?? `${moved("Done")}.`)
   }
@@ -3088,8 +3204,9 @@ function triggerMentions(
   // clear the flag before this runs): no run, and no dragging the card into In progress.
   if (needsOwner(taskId)) return []
   // The work on this card is over. A human can still reopen it by name; between agents, a
-  // handle on a reviewed or closed card is talk about the card, not a new job on it.
-  if (author.kind === "agent" && isFinishedCard(taskId)) return []
+  // handle on a closed card is talk about the card, not a new job on it. A card in Review is
+  // still open: the Architect sending it back there must wake the coder (ML-632).
+  if (author.kind === "agent" && isClosedCard(taskId)) return []
 
   // The Architect's review handing the work back to the coder is one more round on the card —
   // also when the verdict came from a run that started before the hand-off landed (`reviewingHandOff`):
@@ -3144,7 +3261,9 @@ function triggerMentions(
  */
 function moveMentionedCardToWork(taskId: string, boardId: string, mentioned: Member[]): void {
   const coder = mentioned.find((a) => a.agentRole === "coder")
-  if (!coder) return
+  // A blocked card gets no coder run (`enqueueRun`), so it stays in the queue too — ML-624 was
+  // dragged into In progress three times by mentions while it waited for ML-618.
+  if (!coder || isBlocked(taskId)) return
   const columnId = (getDb().prepare("SELECT column_id FROM tasks WHERE id = ?").get(taskId) as { column_id: string })
     .column_id
   const queue = columnByRole(boardId, "ready") ?? columnByRole(boardId, "backlog")
@@ -3173,13 +3292,13 @@ function takeCardToWork(taskId: string, boardId: string, coder: Member, note: st
 }
 
 /** Is the card past the work — in Review or Done? */
-function isFinishedCard(taskId: string): boolean {
+/** Done: nothing an agent says on the card starts work on it any more. Review is still open. */
+function isClosedCard(taskId: string): boolean {
   const row = getDb().prepare("SELECT column_id FROM tasks WHERE id = ?").get(taskId) as
     | { column_id: string }
     | undefined
   if (!row) return false
-  const role = columnRole(row.column_id)
-  return role === "review" || role === "done"
+  return columnRole(row.column_id) === "done"
 }
 
 /** Automatic question → answer wake-ups a card gets in `AUTO_REPLY_WINDOW_MS` before it stops. */
@@ -3215,7 +3334,7 @@ function wakeAsker(taskId: string, boardId: string, author: Member, text: string
     | undefined
   const asker = boardAgents(boardId).find((a) => a.id === question?.author_id && a.id !== author.id)
   if (!asker) return null
-  if (needsOwner(taskId) || isFinishedCard(taskId)) return null
+  if (needsOwner(taskId) || isClosedCard(taskId)) return null
 
   const handles = new Set(Array.from(addressedText(text).matchAll(MENTION_RE), (m) => m[1].toLowerCase()))
   if (handles.has(asker.handle.toLowerCase())) return null
@@ -3510,6 +3629,7 @@ function parallelWithRepo(boardId: string): boolean {
  * has not come round yet).
  */
 function runWaitReason(taskId: string, agentId: string): string | null {
+  if (isBlocked(taskId)) return waitsFor(taskId)
   const mine = getDb()
     .prepare("SELECT task_id FROM agent_runs WHERE agent_id = ? AND status = 'running' AND task_id != ? LIMIT 1")
     .get(agentId, taskId) as { task_id: string } | undefined
@@ -3611,9 +3731,11 @@ export function claimRun(agentId: string): RunContext | null {
       db.prepare("UPDATE agent_runs SET status = 'cancelled', finished_at = ? WHERE id = ?").run(nowIso(), run.id)
       return false
     })
+    // A coder run queued before its card got a blocker waits for the blocker, like one that would
+    // not have been queued at all (`enqueueRun`).
     const next =
       agent.agent_role === "coder"
-        ? eligible.find((run) => !repoBusyForCoder(run.task_id, agentId))
+        ? eligible.find((run) => !isBlocked(run.task_id) && !repoBusyForCoder(run.task_id, agentId))
         : eligible[0]
     if (!next) return null
     // With Parallel work, a coder works in its card's worktree, and a worktree is made for a card
@@ -3811,7 +3933,7 @@ function landIfReleased(taskId: string): void {
   if (!row?.branch || !row.path || !row.base || !worktreeReleased(taskId)) return
   const worktree = { branch: row.branch, path: row.path, base: row.base }
   const outcome: LandOutcome = row.repo
-    ? landWorktree(row.repo, worktree)
+    ? landWorktree(row.repo, worktree, cardLabel(taskId))
     : { landed: false, reason: "the board has no repository" }
   if (!outcome.landed) {
     if (!outcome.conflicts || !sendBackForConflict(taskId, worktree, outcome.conflicts)) {
@@ -3823,6 +3945,14 @@ function landIfReleased(taskId: string): void {
     }
   } else {
     db.prepare("UPDATE tasks SET merge_conflicts = 0 WHERE id = ?").run(taskId)
+    if (outcome.saved) {
+      const shown = outcome.saved.files.slice(0, 20)
+      insertSystemMessage(
+        taskId,
+        `Committed \`${outcome.saved.sha}\` — ${outcome.saved.files.length} file(s) left uncommitted in the worktree, before merging:\n` +
+          shown.map((file) => `- \`${file}\``).concat(outcome.saved.files.length > shown.length ? [`- …and ${outcome.saved.files.length - shown.length} more`] : []).join("\n")
+      )
+    }
     const how = outcome.how === "nothing new" ? "it had nothing new" : outcome.how
     if (outcome.kept && fs.existsSync(/* turbopackIgnore: true */ worktree.path)) {
       insertSystemMessage(
@@ -3842,8 +3972,15 @@ function landIfReleased(taskId: string): void {
     }
   }
   const boardId = boardOfTask(taskId)
+  let freed: string[] = []
+  if (outcome.landed) {
+    transaction(db, () => {
+      freed = releaseBlocker(taskId, boardId, "is done")
+    })
+  }
   emitChange({ scope: "board", boardId, taskId })
   emitChange({ scope: "thread", boardId, taskId })
+  for (const id of freed) emitChange({ scope: "thread", boardId, taskId: id })
 }
 
 // A card that leaves the work without landing takes its worktree and branch with it
