@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.3 — 2026-12-02
 
 - **The Architect's approval closes the card on whichever run it comes** — with Autopilot on, "to
   Review" or "to Done" from the board's Architect takes a card in In progress or Review to Done,
