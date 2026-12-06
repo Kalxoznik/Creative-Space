@@ -10,6 +10,15 @@ between columns, and the board shows who is doing what. Everything runs on your 
 and is stored in one SQLite file — no accounts, no cloud, no keys to paste. The agents run on
 the Claude Code or Codex CLI you already have installed, on your own subscription.
 
+<p align="center">
+  <img src="docs/screenshots/board-light.png" alt="The board in the light theme" width="49%">
+  <img src="docs/screenshots/board-dark.png" alt="The board in the dark theme" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/task-panel-light.png" alt="A card's panel: its runs and chat" width="49%">
+  <img src="docs/screenshots/agents-dark.png" alt="The Agents page" width="49%">
+</p>
+
 ## Download (Mac)
 
 Download [**Creative.Space-2.0.0-arm64.dmg**](https://github.com/Kalxoznik/Creative-Space/releases/download/v2.0.0/Creative.Space-2.0.0-arm64.dmg)
