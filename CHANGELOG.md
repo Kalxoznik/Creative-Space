@@ -45,7 +45,7 @@ The agents (from 0.2.3, which was never released on its own):
   uncommitted in it is committed on its branch first, as the board, and the chat says what (never
   again "merged, nothing new" with the fix still in the folder). A commit git refuses stops the
   landing with the reason.
-- **Review is still the agents' column** — the Architect's "@coder, please fix" in Review wakes
+- **Review is still the agents' column** — the Architect's "`@coder`, please fix" in Review wakes
   the coder; a coder's hand-off from Review (or from Ready / Backlog, where a hand drag left it)
   queues the review and brings the card into In progress; a drag into Review keeps the review that
   was waiting, and asks the Architect for one when none was. Only Done is closed to agents.
