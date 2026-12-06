@@ -265,6 +265,9 @@ async function launch() {
     HOSTNAME: "127.0.0.1",
     NODE_ENV: "production",
   })
+  // Unpackaged runs (`npm run electron`) would show Electron's own Dock icon; the packaged
+  // app gets electron/icon.png through electron-builder.
+  if (!app.isPackaged && process.platform === "darwin") app.dock?.setIcon(path.join(REPO, "electron", "icon.png"))
   const window = new BrowserWindow({ width: 1440, height: 900, title: "Creative Space", show: false })
   // Links out of the board (a card's URL, docs) open in the browser, not in the app's window.
   window.webContents.setWindowOpenHandler(({ url: target }) => {

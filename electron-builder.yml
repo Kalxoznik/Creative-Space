@@ -21,5 +21,8 @@ mac:
   target:
     - target: dmg
       arch: [arm64]
+  # The Dock icon: the board's own mark, "CS" on a graphite tile (electron/icon.png, 1024 px;
+  # electron-builder makes the .icns from it).
+  icon: electron/icon.png
   category: public.app-category.developer-tools
   identity: null
