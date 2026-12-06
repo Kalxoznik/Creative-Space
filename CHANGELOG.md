@@ -21,6 +21,9 @@
   the browser's storage and applied before the first paint, so a pinned theme never flashes the
   other one). Every colour in the UI is a token with a light and a dark value, so the two themes
   cannot drift apart.
+- **A count on the board's tile** — in the sidebar, a board whose cards wait for a person (a
+  question from an agent, a decision) shows how many on its tile, amber like the *Needs owner*
+  pill; it clears as you answer them.
 - **Settings is a menu, not a window** — the sidebar's Settings row opens a menu above itself:
   your name and handle, *Profile…* and *Notifications…* (each opens its dialog), and one row that
   offers the other theme — *Dark theme* on a light screen, *Light theme* on a dark one — and

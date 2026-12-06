@@ -1384,6 +1384,11 @@ function BoardNavItem({
   const isRunning = board.columns.some((column) =>
     column.tasks.some((task) => task.agentStatus?.status === "running")
   )
+  // Cards waiting for a person — a question from an agent, a decision — on the open columns.
+  const needsOwner = board.columns.reduce(
+    (sum, column) => (column.role === "done" ? sum : sum + column.tasks.filter((task) => task.needsOwner && !task.archived).length),
+    0
+  )
 
   return (
     <div
@@ -1400,7 +1405,19 @@ function BoardNavItem({
           active && "font-semibold"
         )}
       >
-        <BoardTile board={board} size={24} className={cn(!active && "opacity-80")} />
+        <span className="relative shrink-0">
+          <BoardTile board={board} size={24} className={cn(!active && "opacity-80")} />
+          {needsOwner > 0 && (
+            <span
+              role="status"
+              aria-label={`${needsOwner} ${needsOwner === 1 ? "card waits" : "cards wait"} for you`}
+              title={`${needsOwner} ${needsOwner === 1 ? "card waits" : "cards wait"} for you`}
+              className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-cw-wait px-1 text-[10px] font-bold leading-none text-[#15181c]"
+            >
+              {needsOwner > 99 ? "99+" : needsOwner}
+            </span>
+          )}
+        </span>
         <span className="min-w-0 flex-1 truncate">{board.name}</span>
         {isRunning && (
           <span role="status" aria-label="Agent working" title="Agent working" className="mr-1 flex size-4 shrink-0 items-center justify-center">
