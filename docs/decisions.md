@@ -1458,7 +1458,34 @@ accent and the warm greys of the first design clashed with it, and a visual rest
 changing the layout keeps every interaction and test as it was.
 
 **Rejected:** Taking the reference's sidebar structure too (search, servers, clean-up — not this
-product); keeping the amber accent inside the new palette (two accents); a dark theme (none in the
-reference, none asked for).
+product); keeping the amber accent inside the new palette (two accents).
+
+## 2026-12-06 — A dark theme as one switch: every colour is `light-dark()`, the root's `color-scheme` picks
+
+**Decision:** Every token in `globals.css` is written `light-dark(light, dark)` — one definition
+per colour, no second block of overrides — and the theme is the root's `color-scheme`: `light dark`
+by default (the system decides), pinned by `data-theme="light|dark"` on `<html>`. The choice lives
+in `localStorage` under `cw.theme` (*Settings → Workspace → Appearance*, a System / Light / Dark
+segment that applies at once); an inline script in `layout.tsx` sets `data-theme` before the first
+paint, and the `ThemePicker` reads the store through `useSyncExternalStore`, so nothing is rendered
+on the server that the client would flip. The dark values are the Figma file's Dark mode: window
+#1b2126, cards #262c31, text #eef2f3, the accent #eef2f4 with #15181c on it, the status colours a
+notch brighter, tints at 16 % of their colour. Shadows become black and gain a hairline ring
+(`--cw-shadow-ring`), because a shadow on graphite is invisible; the glass, the sidebar, the
+scrollbar thumbs and the body gradient have their own light/dark pairs. `kanban-app.tsx` lost its
+last hard-coded colours: `bg-white` → `bg-cw-surface`, `text-white` on the accent →
+`text-cw-on-accent` (white on danger stays), the status tints and the run badges are tokens, the
+hover / drag shadows are utilities. The Electron window shows only after the page has loaded, so
+it needs no background colour of its own.
+
+**Why:** The owner sent a dark reference the day after the light one. One value per token in one
+place is the smallest change that keeps the two themes from drifting apart, and `color-scheme`
+also switches the native controls (selects, scrollbars, the date picker) with no extra work;
+Electron 45 and every current browser understand `light-dark()`.
+
+**Rejected:** A `.dark` class with a second block of variable overrides (two lists to keep in
+step, and the system mode needs a media query on top); Tailwind's `dark:` variants in the markup
+(doubles every colour class); storing the choice in the database (it is per window, not per
+workspace, and the server must not render one theme and the client another).
 
 <!-- Copy the block above for the next entry, above this line. -->

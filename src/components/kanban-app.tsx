@@ -109,7 +109,74 @@ type ModalState =
 // Small helpers
 
 const inputClass =
-  "w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text placeholder:text-cw-placeholder outline-none focus:border-cw-border focus:bg-white"
+  "w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text placeholder:text-cw-placeholder outline-none focus:border-cw-border focus:bg-cw-surface"
+
+/**
+ * The theme: the system's by default, or pinned to light or dark. Kept in localStorage and
+ * mirrored to `data-theme` on <html>, which globals.css turns into `color-scheme`; layout.tsx
+ * applies the stored choice before the first paint so the window never flashes the wrong one.
+ */
+const THEME_KEY = "cw.theme"
+type Theme = "system" | "light" | "dark"
+const THEMES: readonly [Theme, string][] = [["system", "System"], ["light", "Light"], ["dark", "Dark"]]
+
+function readTheme(): Theme {
+  try {
+    const stored = window.localStorage.getItem(THEME_KEY)
+    return stored === "light" || stored === "dark" ? stored : "system"
+  } catch {
+    return "system"
+  }
+}
+
+const themeListeners = new Set<() => void>()
+function subscribeTheme(listener: () => void) {
+  themeListeners.add(listener)
+  return () => {
+    themeListeners.delete(listener)
+  }
+}
+
+function applyTheme(theme: Theme) {
+  if (theme === "system") delete document.documentElement.dataset.theme
+  else document.documentElement.dataset.theme = theme
+  try {
+    if (theme === "system") window.localStorage.removeItem(THEME_KEY)
+    else window.localStorage.setItem(THEME_KEY, theme)
+  } catch {
+    // private mode or storage blocked: the choice lasts until the window closes
+  }
+  for (const listener of themeListeners) listener()
+}
+
+function ThemePicker() {
+  // localStorage is client-only: the server snapshot is "system", the client reads the store.
+  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "system" as Theme)
+  const choose = (next: Theme) => applyTheme(next)
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-xs font-semibold text-cw-secondary">Appearance</span>
+      <div className="flex gap-1 rounded-[13px] bg-cw-fill p-1" role="radiogroup" aria-label="Appearance">
+        {THEMES.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={theme === id}
+            onClick={() => choose(id)}
+            className={cn(
+              "flex-1 rounded-[10px] py-2 text-[13px] font-medium",
+              theme === id ? "cw-card-shadow bg-cw-surface font-semibold text-cw-text" : "text-cw-secondary hover:text-cw-text"
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="text-[11px] text-cw-placeholder">Applies at once. System follows the Mac’s light or dark setting.</p>
+    </div>
+  )
+}
 
 /**
  * Drop where the pointer is: the card or column under the cursor wins. Only
@@ -145,7 +212,7 @@ function renderMessageText(text: string, byHandle: Map<string, Member>, keyPrefi
   return parts.map((part, index) => {
     if (part.startsWith("@") && part.length > 1) {
       const member = byHandle.get(part.slice(1).toLowerCase())
-      const color = member ? AVATAR_STYLES[member.tone].text : "#c48400"
+      const color = member ? AVATAR_STYLES[member.tone].text : "var(--cw-wait)"
       return (
         <span key={`${keyPrefix}-${index}`} className="font-semibold" style={{ color }}>
           {part}
@@ -283,7 +350,7 @@ function AttachmentStrip({
             type="button"
             onClick={() => onRemove(url)}
             aria-label="Remove image"
-            className="absolute -right-1.5 -top-1.5 flex size-[18px] items-center justify-center rounded-full border border-cw-border bg-white text-[11px] leading-none text-cw-secondary hover:bg-cw-fill"
+            className="absolute -right-1.5 -top-1.5 flex size-[18px] items-center justify-center rounded-full border border-cw-border bg-cw-surface text-[11px] leading-none text-cw-secondary hover:bg-cw-fill"
           >
             ×
           </button>
@@ -437,7 +504,7 @@ function BoardTile({ board, size, className }: { board: Pick<Board, "key" | "ico
   if (!key) {
     return (
       <span
-        className={cn("cw-card-shadow flex shrink-0 items-center justify-center bg-white", className)}
+        className={cn("cw-card-shadow flex shrink-0 items-center justify-center bg-cw-surface", className)}
         style={{ width: size, height: size, borderRadius: radius }}
       >
         <Icon src={board.icon} size={Math.round(size * 0.55)} className="text-cw-text" />
@@ -446,7 +513,7 @@ function BoardTile({ board, size, className }: { board: Pick<Board, "key" | "ico
   }
   return (
     <span
-      className={cn("flex shrink-0 items-center justify-center bg-cw-accent font-bold tracking-tight text-white", className)}
+      className={cn("flex shrink-0 items-center justify-center bg-cw-accent font-bold tracking-tight text-cw-on-accent", className)}
       style={{ width: size, height: size, borderRadius: radius, fontSize: key.length > 2 ? size * 0.3 : size * 0.36 }}
     >
       {key}
@@ -527,7 +594,7 @@ function UserMenu({ me, onOpenSettings }: { me: Member; onOpenSettings: () => vo
       {open && (
         <div
           role="menu"
-          className="absolute top-full right-0 z-40 mt-2 w-[220px] overflow-hidden cw-menu-shadow rounded-[14px] bg-white"
+          className="absolute top-full right-0 z-40 mt-2 w-[220px] overflow-hidden cw-menu-shadow rounded-[14px] bg-cw-surface"
         >
           <div className="flex items-center gap-2.5 border-b border-cw-border px-3 py-3">
             <Avatar initials={me.initials} tone={me.tone} size={36} />
@@ -610,14 +677,14 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[4px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-cw-scrim backdrop-blur-[4px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-title"
       onClick={onClose}
     >
       <div
-        className="cw-modal-shadow flex max-h-[min(640px,90vh)] w-[560px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-white"
+        className="cw-modal-shadow flex max-h-[min(640px,90vh)] w-[560px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-cw-surface"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-cw-border py-4 pl-5 pr-4">
@@ -649,7 +716,7 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
                 onClick={() => setActiveTab(id)}
                 className={cn(
                   "rounded-[10px] px-3 py-2 text-left text-[12px] font-medium",
-                  activeTab === id ? "cw-card-shadow bg-white font-semibold text-cw-text" : "text-cw-secondary hover:bg-white/70"
+                  activeTab === id ? "cw-card-shadow bg-cw-surface font-semibold text-cw-text" : "text-cw-secondary hover:bg-cw-surface/70"
                 )}
               >
                 {label}
@@ -672,7 +739,7 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
                   <input
                     value={displayName}
                     onChange={(event) => setDisplayName(event.target.value)}
-                    className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-white"
+                    className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-cw-surface"
                   />
                 </label>
                 <label className="flex w-full flex-col gap-1.5">
@@ -680,7 +747,7 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
                   <input
                     value={handle}
                     onChange={(event) => setHandle(event.target.value)}
-                    className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-white"
+                    className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-cw-surface"
                   />
                 </label>
               </>
@@ -688,12 +755,13 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
 
             {activeTab === "workspace" && (
               <>
+                <ThemePicker />
                 <label className="flex w-full flex-col gap-1.5">
                   <span className="text-xs font-semibold text-cw-secondary">Workspace name</span>
                   <input
                     value={workspaceName}
                     onChange={(event) => setWorkspaceName(event.target.value)}
-                    className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-white"
+                    className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-cw-surface"
                   />
                 </label>
                 <p className="text-[12px] leading-[1.4] text-cw-secondary">
@@ -775,7 +843,7 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
             type="button"
             disabled={busy || displayName.trim().length === 0}
             onClick={() => void save()}
-            className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:opacity-50"
+            className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-cw-on-accent hover:bg-cw-accent-hover disabled:opacity-50"
           >
             {busy ? "Saving…" : "Save changes"}
           </button>
@@ -824,20 +892,20 @@ function WelcomeModal({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[4px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-cw-scrim backdrop-blur-[4px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-title"
     >
       <form
-        className="cw-modal-shadow flex w-[440px] max-w-[calc(100vw-32px)] flex-col gap-4 rounded-[22px] bg-white p-6"
+        className="cw-modal-shadow flex w-[440px] max-w-[calc(100vw-32px)] flex-col gap-4 rounded-[22px] bg-cw-surface p-6"
         onSubmit={(event) => {
           event.preventDefault()
           void submit()
         }}
       >
         <div className="flex items-center gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-cw-accent text-[15px] font-bold tracking-tight text-white">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-cw-accent text-[15px] font-bold tracking-tight text-cw-on-accent">
             CS
           </span>
           <div>
@@ -882,7 +950,7 @@ function WelcomeModal({ onDone }: { onDone: () => void }) {
         <button
           type="submit"
           disabled={!canSave}
-          className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:cursor-not-allowed disabled:opacity-50"
+          className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-cw-on-accent hover:bg-cw-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? "Saving…" : "Continue"}
         </button>
@@ -958,7 +1026,7 @@ function NeedsOwnerBadge({
   return (
     <span
       className={cn(
-        "inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#fdf3dc] font-semibold leading-none text-[#8a5a00]",
+        "inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-cw-wait-tint font-semibold leading-none text-cw-wait-text",
         large ? "h-[26px] px-3 text-[10px]" : "h-[22px] px-2 text-[9px]"
       )}
       title={`Waiting for the owner — ${NEEDS_OWNER_REASON_LABEL[needsOwner.reason]}: ${needsOwner.text}`}
@@ -970,7 +1038,7 @@ function NeedsOwnerBadge({
           type="button"
           onClick={onClear}
           title="Not waiting any more — let the card go on"
-          className="shrink-0 text-[#c48400] hover:text-[#8a5a00]"
+          className="shrink-0 text-cw-wait hover:text-cw-wait-text"
         >
           ×
         </button>
@@ -1002,13 +1070,13 @@ function NavItem({
       onClick={onClick}
       className={cn(
         "mx-3 flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] text-cw-text",
-        active ? "cw-card-shadow bg-white font-semibold" : "hover:bg-cw-fill"
+        active ? "cw-card-shadow bg-cw-surface font-semibold" : "hover:bg-cw-fill"
       )}
     >
       <Icon src={icon} size={16} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {value && (
-        <span className={cn("shrink-0 text-[12px]", live ? "font-medium text-[#1f9d4a]" : "text-cw-secondary")}>{value}</span>
+        <span className={cn("shrink-0 text-[12px]", live ? "font-medium text-cw-live-text" : "text-cw-secondary")}>{value}</span>
       )}
     </button>
   )
@@ -1082,7 +1150,7 @@ function ArchiveNavSection({
             onClick={() => onSelect(board.id)}
             className={cn(
               "mx-3 flex h-8 items-center rounded-[10px] pl-9 text-left text-[12px] text-cw-text",
-              active && board.id === activeBoardId ? "cw-card-shadow bg-white font-semibold" : "hover:bg-cw-fill"
+              active && board.id === activeBoardId ? "cw-card-shadow bg-cw-surface font-semibold" : "hover:bg-cw-fill"
             )}
           >
             <span className="min-w-0 flex-1 truncate pr-3">{board.name} Archive</span>
@@ -1188,7 +1256,7 @@ function BoardMenu({
         <div
           role="menu"
           style={{ top: menuPos.top, left: menuPos.left }}
-          className="fixed z-50 w-[172px] overflow-hidden cw-menu-shadow rounded-[14px] bg-white p-1.5"
+          className="fixed z-50 w-[172px] overflow-hidden cw-menu-shadow rounded-[14px] bg-cw-surface p-1.5"
         >
           <button
             type="button"
@@ -1214,7 +1282,7 @@ function BoardMenu({
             type="button"
             role="menuitem"
             onClick={() => pick(onDelete)}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-danger hover:bg-[#fdecec]"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-danger hover:bg-cw-danger-tint"
           >
             <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
             Delete
@@ -1248,7 +1316,7 @@ function BoardNavItem({
     <div
       className={cn(
         "group/board relative mx-3 flex h-9 items-center rounded-[10px]",
-        active ? "cw-card-shadow bg-white" : "hover:bg-cw-fill"
+        active ? "cw-card-shadow bg-cw-surface" : "hover:bg-cw-fill"
       )}
     >
       <button
@@ -1534,14 +1602,14 @@ function BoardEditModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[4px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-cw-scrim backdrop-blur-[4px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="board-edit-title"
       onClick={onClose}
     >
       <div
-        className="cw-modal-shadow flex max-h-[calc(100dvh-64px)] w-[480px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-white"
+        className="cw-modal-shadow flex max-h-[calc(100dvh-64px)] w-[480px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-cw-surface"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-cw-border py-4 pl-5 pr-4">
@@ -1604,8 +1672,8 @@ function BoardEditModal({
                   "text-[11px] leading-[1.4]",
                   !folderStatus && "text-cw-placeholder",
                   folderStatus?.tone === "muted" && "text-cw-placeholder",
-                  folderStatus?.tone === "good" && "text-[#3f7d4e]",
-                  folderStatus?.tone === "warn" && "text-[#8a5a00]",
+                  folderStatus?.tone === "good" && "text-cw-live-text",
+                  folderStatus?.tone === "warn" && "text-cw-wait-text",
                   folderStatus?.tone === "bad" && "text-cw-danger"
                 )}
               >
@@ -1895,7 +1963,7 @@ function BoardEditModal({
           >
             <div className="flex w-full flex-col gap-1.5">
               <span className="text-xs font-semibold text-cw-secondary">Agents on this board</span>
-              <div className="flex flex-col gap-2 rounded-[12px] bg-white px-3 py-2.5 ring-1 ring-cw-border">
+              <div className="flex flex-col gap-2 rounded-[12px] bg-cw-surface px-3 py-2.5 ring-1 ring-cw-border">
                 {agents.map((agent) => {
                   const pinned = agent.id === architectId
                   const on = memberIds.includes(agent.id)
@@ -1946,7 +2014,7 @@ function BoardEditModal({
           {/* The save error lives here, not under the form — it would sit out of sight below the scroll. */}
           <div className="mr-auto flex min-w-0 flex-col gap-0.5">
             {error && <p className="text-[12px] font-medium text-cw-danger">{error}</p>}
-            {blockedReason && <p className="text-[12px] font-medium text-[#8a5a00]">{blockedReason}</p>}
+            {blockedReason && <p className="text-[12px] font-medium text-cw-wait-text">{blockedReason}</p>}
           </div>
           <button
             type="button"
@@ -1960,7 +2028,7 @@ function BoardEditModal({
             disabled={!canSave}
             title={blockedReason ?? undefined}
             onClick={() => void submit()}
-            className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:cursor-not-allowed disabled:opacity-50"
+            className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-cw-on-accent hover:bg-cw-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? (creating ? "Creating…" : "Saving…") : creating ? "Create board" : "Save changes"}
           </button>
@@ -1994,14 +2062,14 @@ function ConfirmDialog({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[4px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-cw-scrim backdrop-blur-[4px]"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
       onClick={onCancel}
     >
       <div
-        className="cw-modal-shadow flex w-[420px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-white"
+        className="cw-modal-shadow flex w-[420px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-cw-surface"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex flex-col gap-2 p-5">
@@ -2024,7 +2092,7 @@ function ConfirmDialog({
               type="button"
               disabled={busy}
               onClick={alternative.onClick}
-              className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:cursor-not-allowed disabled:opacity-50"
+              className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-cw-on-accent hover:bg-cw-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {alternative.label}
             </button>
@@ -2035,8 +2103,8 @@ function ConfirmDialog({
             disabled={busy}
             onClick={onConfirm}
             className={cn(
-              "whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50",
-              tone === "danger" ? "bg-cw-danger hover:bg-[#cc3d42]" : "bg-cw-accent hover:bg-[#2a2f36]"
+              "whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-50",
+              tone === "danger" ? "bg-cw-danger text-white hover:bg-[#cc3d42]" : "bg-cw-accent text-cw-on-accent hover:bg-cw-accent-hover"
             )}
           >
             {busy ? "Working…" : confirmLabel}
@@ -2063,9 +2131,9 @@ function TaskCardContent({
   return (
     <div
       className={cn(
-        "cw-card-shadow flex w-full flex-col gap-[9px] rounded-[14px] bg-white p-[14px] text-left",
+        "cw-card-shadow flex w-full flex-col gap-[9px] rounded-[14px] bg-cw-surface p-[14px] text-left",
         card.selected && "ring-[1.5px] ring-cw-accent/80",
-        dragging && "shadow-[0_16px_40px_rgba(16,24,40,0.18)]"
+        dragging && "cw-drag-shadow"
       )}
     >
       <div className="flex w-full flex-col gap-[3px]">
@@ -2102,7 +2170,7 @@ function TaskCardContent({
             card.agentStatus?.status === "running" &&
             byId.get(card.agentStatus.agentId)?.agentRole === "coder" && (
             <span
-              className="inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-full bg-[#e8f0fe] px-2 text-[9px] font-semibold leading-none text-[#2457c5]"
+              className="inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-full bg-cw-info-tint px-2 text-[9px] font-semibold leading-none text-cw-info-text"
               title={`Running in its own worktree on ${card.worktree.branch}, alongside other coders`}
             >
               In parallel
@@ -2165,7 +2233,7 @@ function StaticTaskCard({
     <button
       type="button"
       onClick={() => onSelect(card.id)}
-      className="w-full cursor-grab touch-none rounded-[14px] text-left active:cursor-grabbing hover:shadow-[0_8px_24px_rgba(16,24,40,0.1)]"
+      className="w-full cursor-grab touch-none rounded-[14px] text-left active:cursor-grabbing cw-hover-shadow"
     >
       <TaskCardContent card={card} byId={byId} />
     </button>
@@ -2195,7 +2263,7 @@ function SortableTaskCard({
       onClick={() => onSelect(card.id)}
       className={cn(
         "w-full cursor-grab touch-none rounded-[14px] text-left active:cursor-grabbing",
-        "hover:shadow-[0_8px_24px_rgba(16,24,40,0.1)]",
+        "cw-hover-shadow",
         isDragging && "z-10 opacity-40"
       )}
     >
@@ -2358,7 +2426,7 @@ function ColumnHeader({
                 setEditing(false)
               }
             }}
-            className="-ml-1 min-w-0 flex-1 rounded-[8px] bg-white px-1 text-[15px] font-semibold text-cw-text outline-none ring-1 ring-cw-border"
+            className="-ml-1 min-w-0 flex-1 rounded-[8px] bg-cw-surface px-1 text-[15px] font-semibold text-cw-text outline-none ring-1 ring-cw-border"
           />
         ) : (
           <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold text-cw-text">{column.title}</h2>
@@ -2393,7 +2461,7 @@ function ColumnHeader({
         <div
           role="menu"
           style={{ top: menuPos.top, left: menuPos.left }}
-          className="fixed z-50 w-[172px] overflow-hidden cw-menu-shadow rounded-[14px] bg-white p-1.5"
+          className="fixed z-50 w-[172px] overflow-hidden cw-menu-shadow rounded-[14px] bg-cw-surface p-1.5"
         >
           <button
             type="button"
@@ -2422,7 +2490,7 @@ function ColumnHeader({
             type="button"
             role="menuitem"
             onClick={() => void remove()}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-danger hover:bg-[#fdecec]"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-danger hover:bg-cw-danger-tint"
           >
             <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
             Delete list
@@ -2460,7 +2528,7 @@ function AddListSlot({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
     <div className="flex w-[312px] shrink-0 flex-col">
       {editing ? (
         <form
-          className="cw-card-shadow flex w-full flex-col gap-2 rounded-[20px] bg-white p-2.5"
+          className="cw-card-shadow flex w-full flex-col gap-2 rounded-[20px] bg-cw-surface p-2.5"
           onSubmit={(event) => {
             event.preventDefault()
             void submit()
@@ -2478,14 +2546,14 @@ function AddListSlot({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
               }
             }}
             placeholder="Enter list name…"
-            className="w-full rounded-[10px] bg-cw-fill px-2.5 py-2 text-[13px] font-semibold text-cw-text placeholder:font-normal placeholder:text-cw-placeholder outline-none focus:bg-white focus:ring-1 focus:ring-cw-border"
+            className="w-full rounded-[10px] bg-cw-fill px-2.5 py-2 text-[13px] font-semibold text-cw-text placeholder:font-normal placeholder:text-cw-placeholder outline-none focus:bg-cw-surface focus:ring-1 focus:ring-cw-border"
           />
           {error && <p className="text-[11px] font-medium text-cw-danger">{error}</p>}
           <div className="flex items-center gap-2">
             <button
               type="submit"
               disabled={!title.trim() || busy}
-              className="rounded-full bg-cw-accent px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#2a2f36] disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-full bg-cw-accent px-3.5 py-1.5 text-[12px] font-semibold text-cw-on-accent hover:bg-cw-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               Add list
             </button>
@@ -2506,7 +2574,7 @@ function AddListSlot({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="flex h-11 w-full items-center gap-2 rounded-[20px] border border-dashed border-cw-text/15 px-4 text-[13px] font-medium text-cw-secondary hover:bg-white/40 hover:text-cw-text"
+          className="flex h-11 w-full items-center gap-2 rounded-[20px] border border-dashed border-cw-text/15 px-4 text-[13px] font-medium text-cw-secondary hover:bg-cw-surface/40 hover:text-cw-text"
         >
           <Icon src="/icons/plus.svg" size={12} />
           Add another list
@@ -2521,7 +2589,7 @@ function AddCardButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="mt-0.5 flex h-9 items-center gap-2 rounded-[12px] px-3 text-[12px] font-medium text-cw-secondary hover:bg-white/60 hover:text-cw-text"
+      className="mt-0.5 flex h-9 items-center gap-2 rounded-[12px] px-3 text-[12px] font-medium text-cw-secondary hover:bg-cw-surface/60 hover:text-cw-text"
     >
       <Icon src="/icons/plus.svg" size={12} />
       Add a card
@@ -2606,7 +2674,7 @@ function SortableKanbanColumn({
         {...background}
         className={cn(
           "cw-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-[14px] pb-2 transition-colors",
-          isOver && "bg-white/40"
+          isOver && "bg-cw-surface/40"
         )}
       >
         <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
@@ -2691,7 +2759,7 @@ function AssigneePicker({
             key={member.id}
             title={member.name}
             className={cn(
-              "flex items-center gap-1.5 rounded-full bg-white py-0.5 pl-0.5 font-semibold text-cw-text ring-1 ring-cw-border",
+              "flex items-center gap-1.5 rounded-full bg-cw-surface py-0.5 pl-0.5 font-semibold text-cw-text ring-1 ring-cw-border",
               small ? "pr-1.5 text-[10px]" : "pr-1.5 text-[11px]"
             )}
           >
@@ -2748,7 +2816,7 @@ function AssigneePicker({
         />
       </div>
       {showList && (
-        <div className="absolute top-full left-0 z-30 mt-1 w-full overflow-hidden cw-menu-shadow rounded-[14px] bg-white">
+        <div className="absolute top-full left-0 z-30 mt-1 w-full overflow-hidden cw-menu-shadow rounded-[14px] bg-cw-surface">
           <ul className="max-h-40 overflow-y-auto py-1">
             {matches.map((member, index) => (
               <li key={member.id}>
@@ -2840,21 +2908,21 @@ function ChatParticipants({
               tone={member.tone}
               size={22}
               title={member.name}
-              className={cn("ring-2 ring-white", index > 0 && "-ml-1.5")}
+              className={cn("ring-2 ring-cw-surface", index > 0 && "-ml-1.5")}
             />
           ))
         ) : (
           <Icon src="/icons/avatar.svg" size={18} />
         )}
         {overflow > 0 && (
-          <span className="-ml-1.5 inline-flex size-[22px] items-center justify-center rounded-full bg-cw-fill-strong text-[9px] font-bold text-cw-secondary ring-2 ring-white">
+          <span className="-ml-1.5 inline-flex size-[22px] items-center justify-center rounded-full bg-cw-fill-strong text-[9px] font-bold text-cw-secondary ring-2 ring-cw-surface">
             +{overflow}
           </span>
         )}
       </button>
       <span className="text-[10px] text-cw-secondary">{Math.max(count, 1)} participants</span>
       {open && (
-        <div className="absolute top-full right-0 z-30 mt-2 w-[236px] cw-menu-shadow rounded-[14px] bg-white p-2">
+        <div className="absolute top-full right-0 z-30 mt-2 w-[236px] cw-menu-shadow rounded-[14px] bg-cw-surface p-2">
           <AssigneePicker
             size="sm"
             candidates={candidates}
@@ -2978,14 +3046,14 @@ function TaskModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[4px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-cw-scrim backdrop-blur-[4px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-task-title"
       onClick={onClose}
     >
       <div
-        className="cw-modal-shadow flex max-h-[calc(100vh-32px)] w-[480px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-white"
+        className="cw-modal-shadow flex max-h-[calc(100vh-32px)] w-[480px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-cw-surface"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-cw-border py-4 pl-5 pr-4">
@@ -3019,7 +3087,7 @@ function TaskModal({
                   className={cn(
                     "flex flex-1 items-center justify-center rounded-[10px] px-3 py-2 text-[13px]",
                     option === "task"
-                      ? "cw-card-shadow bg-white font-semibold text-cw-text"
+                      ? "cw-card-shadow bg-cw-surface font-semibold text-cw-text"
                       : "font-medium text-cw-secondary hover:text-cw-text"
                   )}
                 >
@@ -3106,7 +3174,7 @@ function TaskModal({
               editing
                 ? confirmDelete
                   ? "bg-cw-danger text-white hover:bg-[#cc3d42]"
-                  : "text-cw-danger hover:bg-[#fdecec]"
+                  : "text-cw-danger hover:bg-cw-danger-tint"
                 : "text-cw-danger opacity-40"
             )}
           >
@@ -3134,7 +3202,7 @@ function TaskModal({
               type="button"
               disabled={!canSubmit || busy}
               onClick={() => void submit()}
-              className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:cursor-not-allowed disabled:opacity-50"
+              className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-cw-on-accent hover:bg-cw-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy ? "Saving…" : editing ? "Save changes" : "Create task"}
             </button>
@@ -3149,12 +3217,12 @@ function TaskModal({
 // Agent runs block in the task panel
 
 const RUN_STATUS_STYLE: Record<Run["status"], { bg: string; text: string }> = {
-  queued: { bg: "rgba(16,24,40,0.05)", text: "#5f6670" },
-  running: { bg: "#e3f7e9", text: "#1f9d4a" },
-  done: { bg: "rgba(16,24,40,0.05)", text: "#15181c" },
-  failed: { bg: "#fdecec", text: "#c93a40" },
-  cancelled: { bg: "rgba(16,24,40,0.05)", text: "#98a0a8" },
-  timeout: { bg: "#fdf3dc", text: "#8a5a00" },
+  queued: { bg: "var(--cw-fill)", text: "var(--cw-secondary)" },
+  running: { bg: "var(--cw-live-tint)", text: "var(--cw-live-text)" },
+  done: { bg: "var(--cw-fill)", text: "var(--cw-text)" },
+  failed: { bg: "var(--cw-danger-tint)", text: "var(--cw-danger-text)" },
+  cancelled: { bg: "var(--cw-fill)", text: "var(--cw-placeholder)" },
+  timeout: { bg: "var(--cw-wait-tint)", text: "var(--cw-wait-text)" },
 }
 
 function triggerLabel(trigger: string): string {
@@ -3216,7 +3284,7 @@ function RunsBlock({ runs, byId, supervisions }: { runs: Run[]; byId: Map<string
                 {run.log && (
                   <details className="mt-1">
                     <summary className="cursor-pointer text-[10px] font-semibold text-cw-secondary">Log</summary>
-                    <pre className="cw-mono mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-[10px] bg-white p-2 text-[10px] leading-[1.45] text-cw-secondary ring-1 ring-cw-border">
+                    <pre className="cw-mono mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-[10px] bg-cw-surface p-2 text-[10px] leading-[1.45] text-cw-secondary ring-1 ring-cw-border">
                       {run.log}
                     </pre>
                   </details>
@@ -3277,7 +3345,7 @@ function ArchiveView({
                 <button
                   type="button"
                   onClick={() => onSelect(card.id)}
-                  className="w-full rounded-[14px] text-left hover:shadow-[0_8px_24px_rgba(16,24,40,0.1)]"
+                  className="w-full rounded-[14px] text-left cw-hover-shadow"
                 >
                   <TaskCardContent card={card} byId={byId} />
                 </button>
@@ -3379,7 +3447,7 @@ function StopRunButton({ runId, requested, onStopped }: { runId: number; request
       title={requested ? "Stopping…" : "Stop this run; the card stays where it is"}
       className="absolute right-[7px] bottom-[7px] flex size-[26px] cursor-pointer items-center justify-center rounded-full bg-cw-danger disabled:cursor-default disabled:opacity-50"
     >
-      <span className="inline-block size-2.5 rounded-[2px] bg-white" />
+      <span className="inline-block size-2.5 rounded-[2px] bg-[#ffffff]" />
     </button>
   )
 }
@@ -3414,7 +3482,7 @@ function AgentsView({
       <div className="flex w-full max-w-[820px] flex-col gap-4">
         {/* The worker: how it is, and what it weighs — the window's own status card. */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="cw-card-shadow flex flex-col gap-2 rounded-[20px] bg-white p-5">
+          <div className="cw-card-shadow flex flex-col gap-2 rounded-[20px] bg-cw-surface p-5">
             <span className="flex items-center gap-2 text-[13px] font-medium text-cw-secondary">
               <span
                 className={cn(
@@ -3439,7 +3507,7 @@ function AgentsView({
               {status.tone !== "bad" && ` · ${codersRunning === 1 ? "1 coder" : `${codersRunning} coders`} running now`}
             </p>
           </div>
-          <div className="cw-card-shadow flex flex-col gap-2 rounded-[20px] bg-white p-5">
+          <div className="cw-card-shadow flex flex-col gap-2 rounded-[20px] bg-cw-surface p-5">
             <span className="text-[13px] font-medium text-cw-secondary">Memory</span>
             <span className="text-[32px] font-semibold leading-none tracking-[-0.02em] text-cw-text">
               {memory ? gb(memory.totalMb) : "—"}
@@ -3461,11 +3529,11 @@ function AgentsView({
           </div>
         </div>
 
-        <div className="cw-card-shadow flex flex-col rounded-[20px] bg-white">
+        <div className="cw-card-shadow flex flex-col rounded-[20px] bg-cw-surface">
           <div className="flex items-center justify-between gap-4 px-5 pt-4 pb-3">
             <h2 className="flex items-center gap-2 text-[15px] font-semibold text-cw-text">
               Agents
-              {live > 0 && <span className="text-[13px] font-medium text-[#1f9d4a]">{live} running</span>}
+              {live > 0 && <span className="text-[13px] font-medium text-cw-live-text">{live} running</span>}
             </h2>
             <button
               type="button"
@@ -3501,7 +3569,7 @@ function AgentsView({
                     <Avatar initials={agent.initials} tone={agent.tone} size={36} />
                     <span
                       className={cn(
-                        "absolute -right-0.5 -bottom-0.5 size-3 rounded-full ring-2 ring-white",
+                        "absolute -right-0.5 -bottom-0.5 size-3 rounded-full ring-2 ring-cw-surface",
                         busy ? "cw-dot-live cw-pulse" : "bg-cw-placeholder/50"
                       )}
                       title={busy ? `Running on “${busy.title}”` : "Idle"}
@@ -3646,18 +3714,18 @@ function AgentEditModal({
   }
 
   const selectClass =
-    "w-full appearance-none rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 pr-9 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-white"
+    "w-full appearance-none rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 pr-9 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-cw-surface"
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[4px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-cw-scrim backdrop-blur-[4px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="agent-edit-title"
       onClick={onClose}
     >
       <div
-        className="cw-modal-shadow flex max-h-[min(760px,92vh)] w-[520px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-white"
+        className="cw-modal-shadow flex max-h-[min(760px,92vh)] w-[520px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-cw-surface"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-cw-border py-4 pl-5 pr-4">
@@ -3855,7 +3923,7 @@ function AgentEditModal({
             it, {RUN_TIMEOUT_MINUTES.min}–{RUN_TIMEOUT_MINUTES.max} min.
           </span>
           {engineMissing && (
-            <span className="-mt-2 text-[11px] leading-[1.4] font-medium text-[#8a5a00]">
+            <span className="-mt-2 text-[11px] leading-[1.4] font-medium text-cw-wait-text">
               The worker could not find {ENGINE_LABELS[engine]} on this computer — runs of this agent will fail until it is
               installed and logged in ({engine === "claude" ? "npm i -g @anthropic-ai/claude-code, then claude" : "npm i -g @openai/codex, then codex login"}).
             </span>
@@ -3924,7 +3992,7 @@ function AgentEditModal({
               type="button"
               disabled={!canSave}
               onClick={() => void submit()}
-              className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:opacity-50"
+              className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-cw-on-accent hover:bg-cw-accent-hover disabled:opacity-50"
             >
               {busy ? "Saving…" : creating ? "Create agent" : "Save changes"}
             </button>
@@ -4881,10 +4949,10 @@ export function KanbanApp() {
   return (
     <div className="flex h-dvh min-h-[700px] w-full overflow-hidden">
       {/* Sidebar — a lighter region of the window, parted from it by a hairline */}
-      <aside className="cw-sidebar-shadow relative z-10 flex w-[232px] shrink-0 flex-col overflow-hidden border-r border-cw-border bg-white/40">
+      <aside className="cw-sidebar-shadow relative z-10 flex w-[232px] shrink-0 flex-col overflow-hidden border-r border-cw-border cw-sidebar">
         <div className="cw-scrollbar flex w-full flex-1 flex-col overflow-y-auto pb-3">
           <div className="flex h-16 shrink-0 items-center gap-2.5 px-5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-cw-accent text-[12px] font-bold tracking-tight text-white">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-cw-accent text-[12px] font-bold tracking-tight text-cw-on-accent">
               CS
             </span>
             <div className="flex min-w-0 flex-col">
@@ -4954,7 +5022,7 @@ export function KanbanApp() {
                 onClick={openNewBoard}
                 className="mx-3 flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] text-cw-secondary hover:bg-cw-fill hover:text-cw-text"
               >
-                <span className="flex size-6 items-center justify-center rounded-[7px] bg-white/70 text-base leading-none ring-1 ring-cw-border">+</span>
+                <span className="flex size-6 items-center justify-center rounded-[7px] bg-cw-surface/70 text-base leading-none ring-1 ring-cw-border">+</span>
                 New board
               </button>
             )}
@@ -4972,7 +5040,7 @@ export function KanbanApp() {
           <div className="flex min-w-0 items-center gap-3">
             {view === "agents" ? (
               <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-cw-accent">
-                <Icon src="/icons/bot.svg" size={18} className="text-white" />
+                <Icon src="/icons/bot.svg" size={18} className="text-cw-on-accent" />
               </span>
             ) : activeBoard ? (
               <BoardTile board={activeBoard} size={36} />
@@ -5021,13 +5089,13 @@ export function KanbanApp() {
                 type="button"
                 onClick={() => void refreshState()}
                 title={loadError}
-                className="max-w-[260px] truncate rounded-full bg-[#fdecec] px-3 py-2 text-[11px] font-semibold text-cw-danger"
+                className="max-w-[260px] truncate rounded-full bg-cw-danger-tint px-3 py-2 text-[11px] font-semibold text-cw-danger"
               >
                 {loadError} · retry
               </button>
             )}
             {view !== "agents" && (
-              <label className="flex h-9 w-[220px] max-w-full items-center gap-2 rounded-full bg-white/60 px-3.5 ring-1 ring-cw-border focus-within:bg-white">
+              <label className="flex h-9 w-[220px] max-w-full items-center gap-2 rounded-full bg-cw-surface/60 px-3.5 ring-1 ring-cw-border focus-within:bg-cw-surface">
                 <Icon src="/icons/search.svg" size={14} />
                 <input
                   value={search}
@@ -5041,7 +5109,7 @@ export function KanbanApp() {
               <button
                 type="button"
                 onClick={() => setAgentDialog({ agent: null })}
-                className="h-9 rounded-full bg-cw-accent px-4 text-[13px] font-semibold text-white hover:bg-[#2a2f36]"
+                className="h-9 rounded-full bg-cw-accent px-4 text-[13px] font-semibold text-cw-on-accent hover:bg-cw-accent-hover"
               >
                 + New agent
               </button>
@@ -5050,7 +5118,7 @@ export function KanbanApp() {
                 type="button"
                 disabled={!activeBoard}
                 onClick={() => setModal({ mode: "create" })}
-                className="h-9 rounded-full bg-cw-accent px-4 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:opacity-50"
+                className="h-9 rounded-full bg-cw-accent px-4 text-[13px] font-semibold text-cw-on-accent hover:bg-cw-accent-hover disabled:opacity-50"
               >
                 + Create
               </button>
@@ -5074,7 +5142,7 @@ export function KanbanApp() {
             />
           ) : !activeBoard ? (
             <div className="flex min-w-0 flex-1 items-center justify-center px-5 pb-5">
-              <div className="cw-card-shadow flex w-[400px] max-w-full flex-col items-center gap-3 rounded-[20px] bg-white p-8 text-center">
+              <div className="cw-card-shadow flex w-[400px] max-w-full flex-col items-center gap-3 rounded-[20px] bg-cw-surface p-8 text-center">
                 <p className="text-[19px] font-semibold tracking-[-0.01em] text-cw-text">No boards yet</p>
                 <p className="text-[13px] leading-[1.5] text-cw-secondary">
                   A board is one project: the folder with its code and the agents that work in it. Cards in
@@ -5083,7 +5151,7 @@ export function KanbanApp() {
                 <button
                   type="button"
                   onClick={openNewBoard}
-                  className="mt-2 whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36]"
+                  className="mt-2 whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-cw-on-accent hover:bg-cw-accent-hover"
                 >
                   Create your first board
                 </button>
@@ -5330,7 +5398,7 @@ export function KanbanApp() {
                               className="mb-4"
                             />
                             <div className="flex min-w-0 flex-1 flex-col gap-1">
-                              <div className={cn("rounded-[14px] px-3 py-2", author?.kind === "agent" ? "bg-cw-fill" : "bg-white ring-1 ring-cw-border")}>
+                              <div className={cn("rounded-[14px] px-3 py-2", author?.kind === "agent" ? "bg-cw-fill" : "bg-cw-surface ring-1 ring-cw-border")}>
                                 <p className="whitespace-pre-line text-[12px] leading-[1.4] text-cw-text">
                                   {renderRichText(message.text, byHandle)}
                                 </p>
@@ -5371,7 +5439,7 @@ export function KanbanApp() {
                 }}
               >
                 {filteredMentions.length > 0 && (
-                  <div className="cw-menu-shadow absolute right-3 bottom-full left-3 z-20 mb-2 overflow-hidden rounded-[14px] bg-white">
+                  <div className="cw-menu-shadow absolute right-3 bottom-full left-3 z-20 mb-2 overflow-hidden rounded-[14px] bg-cw-surface">
                     <p className="border-b border-cw-border px-3 py-2 text-[10px] font-semibold uppercase tracking-wide text-cw-placeholder">
                       Mention someone
                     </p>
@@ -5441,7 +5509,7 @@ export function KanbanApp() {
                         )
                       }
                     }}
-                    className="cw-scrollbar block h-full w-full resize-none rounded-[14px] border border-transparent bg-white py-[10px] pr-[36px] pl-3 text-[12px] leading-[1.4] text-cw-text shadow-[0_1px_2px_rgba(16,24,40,0.04)] outline-none ring-1 ring-cw-border placeholder:text-cw-placeholder focus:ring-cw-text/20"
+                    className="cw-scrollbar block h-full w-full resize-none rounded-[14px] border border-transparent bg-cw-surface py-[10px] pr-[36px] pl-3 text-[12px] leading-[1.4] text-cw-text shadow-[0_1px_2px_var(--cw-shadow-1)] outline-none ring-1 ring-cw-border placeholder:text-cw-placeholder focus:ring-cw-text/20"
                     placeholder="Write a message… use @ to mention"
                   />
                   {/* While a run is live the corner button stops it; Enter still sends. */}
@@ -5457,7 +5525,7 @@ export function KanbanApp() {
                       type="submit"
                       aria-label="Send"
                       disabled={(!draftMessage.trim() && draftImages.length === 0) || sending}
-                      className="absolute right-[7px] bottom-[7px] flex size-[26px] cursor-pointer items-center justify-center rounded-full bg-cw-accent text-white hover:bg-[#2a2f36] disabled:cursor-default disabled:bg-cw-fill-strong disabled:text-cw-placeholder"
+                      className="absolute right-[7px] bottom-[7px] flex size-[26px] cursor-pointer items-center justify-center rounded-full bg-cw-accent text-cw-on-accent hover:bg-cw-accent-hover disabled:cursor-default disabled:bg-cw-fill-strong disabled:text-cw-placeholder"
                     >
                       <ArrowUp size={14} strokeWidth={2} />
                     </button>

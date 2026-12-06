@@ -47,14 +47,23 @@
   --color-cw-fill: var(--cw-fill);
   --color-cw-fill-strong: var(--cw-fill-strong);
   --color-cw-accent: var(--cw-accent);
-  --color-cw-accent-strong: var(--cw-accent-strong);
+  --color-cw-accent-hover: var(--cw-accent-hover);
+  --color-cw-on-accent: var(--cw-on-accent);
   --color-cw-warm: var(--cw-warm);
   --color-cw-warm-soft: var(--cw-warm-soft);
-  --color-cw-active-card: var(--cw-active-card);
+  --color-cw-scrim: var(--cw-scrim);
   --color-cw-live: var(--cw-live);
+  --color-cw-live-text: var(--cw-live-text);
+  --color-cw-live-tint: var(--cw-live-tint);
   --color-cw-wait: var(--cw-wait);
+  --color-cw-wait-text: var(--cw-wait-text);
+  --color-cw-wait-tint: var(--cw-wait-tint);
   --color-cw-danger: var(--cw-danger);
+  --color-cw-danger-text: var(--cw-danger-text);
+  --color-cw-danger-tint: var(--cw-danger-tint);
   --color-cw-info: var(--cw-info);
+  --color-cw-info-text: var(--cw-info-text);
+  --color-cw-info-tint: var(--cw-info-tint);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -66,62 +75,97 @@
 
 :root {
   /*
-   * Creative Space tokens — a light, cool, frosted-glass surface language: the window is a
+   * Creative Space tokens — a cool, frosted-glass surface language. Light: the window is a
    * soft grey-blue, everything on it sits in white rounded cards with a faint shadow and no
-   * hard border; the one accent is near-black (buttons, selection), green means an agent is
-   * live, amber means a card waits for a person, red means something failed.
+   * hard border, the one accent is near-black. Dark: the same shapes in graphite, cards a
+   * step lighter than the window, the accent turns white. Green means an agent is live, amber
+   * means a card waits for a person, red means something failed, blue is a quiet label.
+   *
+   * Every colour is `light-dark(light, dark)`, so the theme is a single switch: `color-scheme`
+   * on the root — the system's by default, pinned by `data-theme="light|dark"` (Settings →
+   * Workspace, kept in localStorage and applied before the first paint by layout.tsx).
    */
+  color-scheme: light dark;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Inter, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  --cw-bg: #e3e8ed;
-  --cw-surface: #ffffff;
-  --cw-text: #15181c;
-  --cw-secondary: #5f6670;
-  --cw-placeholder: #98a0a8;
-  --cw-border: rgba(16, 24, 40, 0.08);
-  --cw-fill: rgba(16, 24, 40, 0.045);
-  --cw-fill-strong: rgba(16, 24, 40, 0.08);
-  --cw-accent: #15181c;
-  --cw-accent-strong: #000000;
-  --cw-warm: #eef2f6;
-  --cw-warm-soft: #f4f6f9;
-  --cw-active-card: #f7f9fb;
-  --cw-live: #30c35a;
-  --cw-wait: #e8a317;
-  --cw-danger: #e5484d;
-  --cw-info: #3478f6;
-  --background: #ffffff;
-  --foreground: #15181c;
-  --card: #ffffff;
-  --card-foreground: #15181c;
-  --popover: #ffffff;
-  --popover-foreground: #15181c;
-  --primary: #15181c;
-  --primary-foreground: #ffffff;
-  --secondary: #eef2f6;
-  --secondary-foreground: #15181c;
-  --muted: #eef2f6;
-  --muted-foreground: #5f6670;
-  --accent: #eef2f6;
-  --accent-foreground: #15181c;
-  --destructive: #e5484d;
-  --border: rgba(16, 24, 40, 0.08);
-  --input: rgba(16, 24, 40, 0.08);
-  --ring: #15181c;
+  --cw-bg: light-dark(#e3e8ed, #1b2126);
+  --cw-surface: light-dark(#ffffff, #262c31);
+  --cw-text: light-dark(#15181c, #eef2f3);
+  --cw-secondary: light-dark(#5f6670, #aab3b8);
+  --cw-placeholder: light-dark(#98a0a8, #6f7a81);
+  --cw-border: light-dark(rgba(16, 24, 40, 0.08), rgba(255, 255, 255, 0.08));
+  --cw-fill: light-dark(rgba(16, 24, 40, 0.045), rgba(255, 255, 255, 0.06));
+  --cw-fill-strong: light-dark(rgba(16, 24, 40, 0.08), rgba(255, 255, 255, 0.1));
+  --cw-accent: light-dark(#15181c, #eef2f4);
+  --cw-accent-hover: light-dark(#2a2f36, #ffffff);
+  --cw-on-accent: light-dark(#ffffff, #15181c);
+  --cw-warm: light-dark(#eef2f6, #2c3238);
+  --cw-warm-soft: light-dark(#f4f6f9, #22282d);
+  --cw-scrim: light-dark(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6));
+  --cw-live: light-dark(#30c35a, #34c759);
+  --cw-live-text: light-dark(#1f9d4a, #5cd27e);
+  --cw-live-tint: light-dark(#e3f7e9, rgba(52, 199, 89, 0.16));
+  --cw-wait: light-dark(#e8a317, #f0b429);
+  --cw-wait-text: light-dark(#8a5a00, #f5c454);
+  --cw-wait-tint: light-dark(#fdf3dc, rgba(240, 180, 41, 0.16));
+  --cw-danger: light-dark(#e5484d, #ff5d62);
+  --cw-danger-text: light-dark(#c93a40, #ff8a8e);
+  --cw-danger-tint: light-dark(#fdecec, rgba(255, 93, 98, 0.16));
+  --cw-info: light-dark(#3478f6, #6ea0ff);
+  --cw-info-text: light-dark(#2457c5, #9cbfff);
+  --cw-info-tint: light-dark(#e8f0fe, rgba(110, 160, 255, 0.16));
+  /* Shadows are faint ink on light surfaces and deep black on dark ones, where a hairline
+     ring does the lifting a shadow cannot. */
+  --cw-shadow-ring: light-dark(transparent, rgba(255, 255, 255, 0.07));
+  --cw-shadow-1: light-dark(rgba(16, 24, 40, 0.04), rgba(0, 0, 0, 0.2));
+  --cw-shadow-2: light-dark(rgba(16, 24, 40, 0.05), rgba(0, 0, 0, 0.28));
+  --cw-shadow-3: light-dark(rgba(16, 24, 40, 0.1), rgba(0, 0, 0, 0.4));
+  --cw-shadow-4: light-dark(rgba(16, 24, 40, 0.18), rgba(0, 0, 0, 0.55));
+  --cw-scroll-thumb: light-dark(rgba(16, 24, 40, 0.18), rgba(255, 255, 255, 0.18));
+  --cw-scroll-thumb-hover: light-dark(rgba(16, 24, 40, 0.3), rgba(255, 255, 255, 0.3));
+  --cw-glass: light-dark(rgba(255, 255, 255, 0.72), rgba(42, 48, 53, 0.9));
+  --cw-glass-soft: light-dark(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.05));
+  --cw-sidebar: light-dark(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.03));
+  --background: var(--cw-surface);
+  --foreground: var(--cw-text);
+  --card: var(--cw-surface);
+  --card-foreground: var(--cw-text);
+  --popover: var(--cw-surface);
+  --popover-foreground: var(--cw-text);
+  --primary: var(--cw-accent);
+  --primary-foreground: var(--cw-on-accent);
+  --secondary: var(--cw-warm);
+  --secondary-foreground: var(--cw-text);
+  --muted: var(--cw-warm);
+  --muted-foreground: var(--cw-secondary);
+  --accent: var(--cw-warm);
+  --accent-foreground: var(--cw-text);
+  --destructive: var(--cw-danger);
+  --border: var(--cw-border);
+  --input: var(--cw-border);
+  --ring: var(--cw-accent);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 12px;
-  --sidebar: #eceff3;
-  --sidebar-foreground: #15181c;
-  --sidebar-primary: #15181c;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ffffff;
-  --sidebar-accent-foreground: #15181c;
-  --sidebar-border: rgba(16, 24, 40, 0.08);
-  --sidebar-ring: #15181c;
+  --sidebar: var(--cw-warm-soft);
+  --sidebar-foreground: var(--cw-text);
+  --sidebar-primary: var(--cw-accent);
+  --sidebar-primary-foreground: var(--cw-on-accent);
+  --sidebar-accent: var(--cw-surface);
+  --sidebar-accent-foreground: var(--cw-text);
+  --sidebar-border: var(--cw-border);
+  --sidebar-ring: var(--cw-accent);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @layer base {
@@ -130,11 +174,12 @@
   }
   body {
     @apply text-cw-text antialiased;
-    /* The window: a cool grey-blue with a little light coming in from the top left. */
+    /* The window: a cool grey-blue (graphite in the dark) with a little light coming in from
+       the top left and a cooler shade in the bottom right. */
     background-color: var(--cw-bg);
     background-image:
-      radial-gradient(1200px 700px at 8% -10%, rgba(255, 255, 255, 0.75), transparent 60%),
-      radial-gradient(900px 600px at 100% 110%, rgba(168, 190, 206, 0.45), transparent 60%);
+      radial-gradient(1200px 700px at 8% -10%, light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.05)), transparent 60%),
+      radial-gradient(900px 600px at 100% 110%, light-dark(rgba(168, 190, 206, 0.45), rgba(70, 95, 120, 0.28)), transparent 60%);
     background-attachment: fixed;
   }
   html {
@@ -168,9 +213,10 @@
 }
 
 @layer utilities {
-  /* A card on the window: white, rounded, a faint lift — no hard border. */
+  /* A card on the window: a surface, rounded, a faint lift — no hard border. In the dark the
+     lift is a hairline instead, because a shadow on graphite is invisible. */
   .cw-card-shadow {
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.05);
+    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 1px 2px var(--cw-shadow-1), 0 6px 18px var(--cw-shadow-2);
   }
   /* The sidebar is a lighter region of the window, parted from it by a hairline only. */
   .cw-sidebar-shadow {
@@ -178,24 +224,34 @@
   }
   /* The task panel floats on the window like a card. */
   .cw-panel-shadow {
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 12px 36px rgba(16, 24, 40, 0.1);
+    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 1px 2px var(--cw-shadow-2), 0 12px 36px var(--cw-shadow-3);
   }
   .cw-modal-shadow {
-    box-shadow: 0 2px 6px rgba(16, 24, 40, 0.06), 0 24px 64px rgba(16, 24, 40, 0.18);
+    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 2px 6px var(--cw-shadow-2), 0 24px 64px var(--cw-shadow-4);
   }
   .cw-menu-shadow {
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 12px 32px rgba(16, 24, 40, 0.14);
+    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 1px 2px var(--cw-shadow-2), 0 12px 32px var(--cw-shadow-4);
   }
-  /* Frosted glass: a translucent white that blurs what scrolls under it. */
+  /* A card lifting under the pointer, and the one being dragged. */
+  .cw-hover-shadow:hover {
+    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 8px 24px var(--cw-shadow-3);
+  }
+  .cw-drag-shadow {
+    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 16px 40px var(--cw-shadow-4);
+  }
+  /* Frosted glass: a translucent surface that blurs what scrolls under it. */
   .cw-glass {
-    background-color: rgba(255, 255, 255, 0.72);
+    background-color: var(--cw-glass);
     -webkit-backdrop-filter: saturate(160%) blur(24px);
     backdrop-filter: saturate(160%) blur(24px);
   }
   .cw-glass-soft {
-    background-color: rgba(255, 255, 255, 0.42);
+    background-color: var(--cw-glass-soft);
     -webkit-backdrop-filter: saturate(140%) blur(18px);
     backdrop-filter: saturate(140%) blur(18px);
+  }
+  .cw-sidebar {
+    background-color: var(--cw-sidebar);
   }
   .cw-line-clamp-2 {
     display: -webkit-box;
@@ -218,7 +274,7 @@
   /* Wide boards (4+ columns) scroll sideways; keep the scrollbar visible but quiet */
   .cw-hscroll {
     scrollbar-width: thin;
-    scrollbar-color: rgba(16, 24, 40, 0.18) transparent;
+    scrollbar-color: var(--cw-scroll-thumb) transparent;
     scrollbar-gutter: stable;
   }
 
@@ -231,12 +287,12 @@
   }
 
   .cw-hscroll::-webkit-scrollbar-thumb {
-    background: rgba(16, 24, 40, 0.18);
+    background: var(--cw-scroll-thumb);
     border-radius: 999px;
   }
 
   .cw-hscroll::-webkit-scrollbar-thumb:hover {
-    background: rgba(16, 24, 40, 0.3);
+    background: var(--cw-scroll-thumb-hover);
   }
 
   /* Agent activity dot on cards and in the task panel */

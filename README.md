@@ -38,7 +38,8 @@ Node.js/npm installation; the app's bundled runtime does not install npm for you
 Your boards are stored in `~/Library/Application Support/creative-space`.
 The app tells you when a newer version is out (**Help → Check for Updates…**).
 Telegram is optional and off by default; configure your own bot token and chat ID in
-**Workspace settings** in the Mac app.
+**Workspace settings** in the Mac app. The board follows the Mac's light or dark appearance;
+**Settings → Workspace → Appearance** pins it to one.
 
 Windows and a signed build are next. To run from source on any platform, see *Quick start*.
 
