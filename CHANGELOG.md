@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The red dot clears once you have looked** — a board's tile shows the red dot only for cards
+  waiting for you that you have not opened since they asked; opening the card's panel clears it,
+  and the same card asking again brings it back. Remembered per browser. The green "agent at
+  work" dot sits at the row's right edge, 8 px in like the tile on the left, and the ⋮ menu
+  takes its place under the pointer.
 - **No orphaned board after a crash or an update** — the Mac app writes the PIDs of its board
   and worker to `run.json` in its data folder and removes it on a clean quit. A launcher that
   dies without quitting (kill -9, a crash, the bundle replaced under it while it ran) used to

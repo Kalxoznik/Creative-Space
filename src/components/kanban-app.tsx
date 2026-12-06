@@ -172,6 +172,70 @@ const MENU_ITEM =
   "flex h-9 w-full items-center gap-2.5 rounded-[9px] px-2.5 text-left text-[13px] font-medium text-cw-text hover:bg-cw-fill"
 
 /**
+ * The red dot on a board's tile means "cards wait for you that you have not looked at yet".
+ * Opening a card's panel marks its current request as seen; the same card asking again (a new
+ * reason or text) shows the dot again. Seen keys live in localStorage, per browser, pruned to
+ * the cards that still wait so the list cannot grow forever.
+ */
+const SEEN_KEY = "cw.needsOwner.seen"
+const seenListeners = new Set<() => void>()
+let seenCache: string | null = null
+
+function needsOwnerKey(task: Pick<Task, "id" | "needsOwner">): string | null {
+  return task.needsOwner ? `${task.id}\u0000${task.needsOwner.reason}\u0000${task.needsOwner.text}` : null
+}
+
+function readSeen(): string {
+  if (seenCache !== null) return seenCache
+  try {
+    seenCache = window.localStorage.getItem(SEEN_KEY) ?? "[]"
+  } catch {
+    seenCache = "[]"
+  }
+  return seenCache
+}
+
+function writeSeen(keys: string[]) {
+  seenCache = JSON.stringify(keys)
+  try {
+    window.localStorage.setItem(SEEN_KEY, seenCache)
+  } catch {
+    // private mode or storage blocked: seen until the window closes
+  }
+  for (const listener of seenListeners) listener()
+}
+
+function subscribeSeen(listener: () => void) {
+  seenListeners.add(listener)
+  return () => {
+    seenListeners.delete(listener)
+  }
+}
+
+function parseSeen(text: string): Set<string> {
+  try {
+    const list = JSON.parse(text)
+    return new Set(Array.isArray(list) ? list.filter((k): k is string => typeof k === "string") : [])
+  } catch {
+    return new Set()
+  }
+}
+
+/** Mark a card's current request seen, and drop keys of requests that are no longer open. */
+function markNeedsOwnerSeen(task: Task, open: Iterable<Task>) {
+  const key = needsOwnerKey(task)
+  if (!key) return
+  const live = new Set<string>()
+  for (const t of open) {
+    const k = needsOwnerKey(t)
+    if (k) live.add(k)
+  }
+  const seen = parseSeen(readSeen())
+  seen.add(key)
+  writeSeen([...seen].filter((k) => live.has(k)))
+}
+
+/**
  * Settings as a menu, not a window: it opens above the sidebar's Settings row like an account
  * menu. Profile and Notifications open their dialog; the last row offers the other theme —
  * "Dark theme" on a light screen, "Light theme" on a dark one — and switches at once.
@@ -1388,10 +1452,20 @@ function BoardNavItem({
   const isRunning = board.columns.some((column) =>
     column.tasks.some((task) => task.agentStatus?.status === "running")
   )
-  // Cards waiting for a person — a question from an agent, a decision — on the open columns:
-  // a red dot on the tile's corner, the count in its tooltip.
+  // Cards waiting for a person — a question from an agent, a decision — on the open columns
+  // that the owner has not opened since they asked: a red dot on the tile's corner, the count
+  // in its tooltip. localStorage is client-only: the server snapshot is "nothing seen".
+  const seenText = useSyncExternalStore(subscribeSeen, readSeen, () => "[]")
+  const seen = useMemo(() => parseSeen(seenText), [seenText])
   const needsOwner = board.columns.reduce(
-    (sum, column) => (column.role === "done" ? sum : sum + column.tasks.filter((task) => task.needsOwner && !task.archived).length),
+    (sum, column) =>
+      column.role === "done"
+        ? sum
+        : sum +
+          column.tasks.filter((task) => {
+            const key = needsOwnerKey(task)
+            return key !== null && !task.archived && !seen.has(key)
+          }).length,
     0
   )
 
@@ -1421,19 +1495,26 @@ function BoardNavItem({
             />
           )}
         </span>
-        <span className="min-w-0 flex-1 truncate">{board.name}</span>
-        {isRunning && (
-          <span role="status" aria-label="Agent working" title="Agent working" className="mr-1 flex size-4 shrink-0 items-center justify-center">
-            <span aria-hidden="true" className="cw-dot-live cw-pulse size-2 rounded-full motion-reduce:animate-none" />
-          </span>
-        )}
+        <span className="min-w-0 flex-1 truncate pr-7">{board.name}</span>
       </button>
+      {/* The live dot sits 8 px from the row's edge, like the tile on the left; the ⋮ menu takes
+          its place under the pointer. */}
+      {isRunning && (
+        <span
+          role="status"
+          aria-label="Agent working"
+          title="Agent working"
+          className="pointer-events-none absolute top-1/2 right-2 flex size-2 -translate-y-1/2 items-center justify-center group-hover/board:opacity-0"
+        >
+          <span aria-hidden="true" className="cw-dot-live cw-pulse size-2 rounded-full motion-reduce:animate-none" />
+        </span>
+      )}
       <BoardMenu
         board={board}
         onEdit={onEdit}
         onArchive={onArchive}
         onDelete={onDelete}
-        className="mr-1 opacity-0 group-hover/board:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100"
+        className="absolute top-1/2 right-1 -translate-y-1/2 opacity-0 group-hover/board:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100"
       />
     </div>
   )
@@ -4423,6 +4504,13 @@ export function KanbanApp() {
   }, [activeBoard, selectedId, archived])
 
   const openTaskId = panelOpen && selectedTask ? selectedTask.id : null
+
+  // Looking at a card that waits for you clears its dot on the board's tile.
+  useEffect(() => {
+    if (!openTaskId || !selectedTask?.needsOwner || !state) return
+    const open = state.boards.flatMap((b) => b.columns.flatMap((c) => c.tasks))
+    markNeedsOwnerSeen(selectedTask, open)
+  }, [openTaskId, selectedTask, state])
 
   useEffect(() => {
     selectedTaskRef.current = openTaskId
