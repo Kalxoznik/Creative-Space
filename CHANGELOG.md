@@ -12,7 +12,8 @@
   one is on. Every screen follows: the task panel and its chat, the create / edit dialogs, Board
   details, Settings, the first-launch welcome, menus and the archive. The icons are Lucide's
   (one line weight, `currentColor`), keyed by the paths boards store, so an old database keeps
-  its board icons.
+  its board icons. The Archive in the sidebar opens as a tree: a trunk drops from its icon and a
+  branch reaches into each archive and each archived board.
 - **A dark theme** — the same surfaces in graphite: cards a step lighter than the window, the
   accent turns white, status colours brightened a notch so they read on dark. It follows the Mac's
   appearance by default; *Settings → Workspace → Appearance* pins it to Light or Dark (the choice

@@ -89,18 +89,18 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Inter, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --cw-bg: light-dark(#e3e8ed, #1b2126);
-  --cw-surface: light-dark(#ffffff, #262c31);
+  --cw-surface: light-dark(#ffffff, #2e353b);
   --cw-text: light-dark(#15181c, #eef2f3);
   --cw-secondary: light-dark(#5f6670, #aab3b8);
   --cw-placeholder: light-dark(#98a0a8, #6f7a81);
-  --cw-border: light-dark(rgba(16, 24, 40, 0.08), rgba(255, 255, 255, 0.08));
-  --cw-fill: light-dark(rgba(16, 24, 40, 0.045), rgba(255, 255, 255, 0.06));
-  --cw-fill-strong: light-dark(rgba(16, 24, 40, 0.08), rgba(255, 255, 255, 0.1));
+  --cw-border: light-dark(rgba(16, 24, 40, 0.08), rgba(255, 255, 255, 0.1));
+  --cw-fill: light-dark(rgba(16, 24, 40, 0.045), rgba(255, 255, 255, 0.09));
+  --cw-fill-strong: light-dark(rgba(16, 24, 40, 0.08), rgba(255, 255, 255, 0.16));
   --cw-accent: light-dark(#15181c, #eef2f4);
   --cw-accent-hover: light-dark(#2a2f36, #ffffff);
   --cw-on-accent: light-dark(#ffffff, #15181c);
-  --cw-warm: light-dark(#eef2f6, #2c3238);
-  --cw-warm-soft: light-dark(#f4f6f9, #22282d);
+  --cw-warm: light-dark(#eef2f6, #363d44);
+  --cw-warm-soft: light-dark(#f4f6f9, #272d33);
   --cw-scrim: light-dark(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6));
   --cw-live: light-dark(#30c35a, #34c759);
   --cw-live-text: light-dark(#1f9d4a, #5cd27e);
@@ -116,16 +116,16 @@
   --cw-info-tint: light-dark(#e8f0fe, rgba(110, 160, 255, 0.16));
   /* Shadows are faint ink on light surfaces and deep black on dark ones, where a hairline
      ring does the lifting a shadow cannot. */
-  --cw-shadow-ring: light-dark(transparent, rgba(255, 255, 255, 0.07));
+  --cw-shadow-ring: light-dark(transparent, rgba(255, 255, 255, 0.11));
   --cw-shadow-1: light-dark(rgba(16, 24, 40, 0.04), rgba(0, 0, 0, 0.2));
   --cw-shadow-2: light-dark(rgba(16, 24, 40, 0.05), rgba(0, 0, 0, 0.28));
   --cw-shadow-3: light-dark(rgba(16, 24, 40, 0.1), rgba(0, 0, 0, 0.4));
   --cw-shadow-4: light-dark(rgba(16, 24, 40, 0.18), rgba(0, 0, 0, 0.55));
   --cw-scroll-thumb: light-dark(rgba(16, 24, 40, 0.18), rgba(255, 255, 255, 0.18));
   --cw-scroll-thumb-hover: light-dark(rgba(16, 24, 40, 0.3), rgba(255, 255, 255, 0.3));
-  --cw-glass: light-dark(rgba(255, 255, 255, 0.72), rgba(42, 48, 53, 0.9));
-  --cw-glass-soft: light-dark(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.05));
-  --cw-sidebar: light-dark(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.03));
+  --cw-glass: light-dark(rgba(255, 255, 255, 0.72), rgba(46, 53, 59, 0.92));
+  --cw-glass-soft: light-dark(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.035));
+  --cw-sidebar: light-dark(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.035));
   --background: var(--cw-surface);
   --foreground: var(--cw-text);
   --card: var(--cw-surface);

@@ -1143,13 +1143,13 @@ function ArchiveNavSection({
         />
       </button>
       {open &&
-        boards.map((board) => (
+        boards.map((board, index) => (
           <button
             key={board.id}
             type="button"
             onClick={() => onSelect(board.id)}
             className={cn(
-              "mx-3 flex h-8 items-center rounded-[10px] pl-9 text-left text-[12px] text-cw-text",
+              treeRow(index === boards.length - 1 && archivedBoards.length === 0),
               active && board.id === activeBoardId ? "cw-card-shadow bg-cw-surface font-semibold" : "hover:bg-cw-fill"
             )}
           >
@@ -1157,8 +1157,8 @@ function ArchiveNavSection({
           </button>
         ))}
       {open &&
-        archivedBoards.map((board) => (
-          <div key={board.id} className="group mx-3 flex h-8 items-center gap-2 rounded-[10px] pl-9 pr-1.5 text-[12px] text-cw-text hover:bg-cw-fill">
+        archivedBoards.map((board, index) => (
+          <div key={board.id} className={cn(treeRow(index === archivedBoards.length - 1), "group gap-2 pr-1.5 hover:bg-cw-fill")}>
             <span className="min-w-0 flex-1 truncate font-medium" title={`${board.name} (archived board)`}>
               {board.name}
             </span>
@@ -1173,6 +1173,22 @@ function ArchiveNavSection({
           </div>
         ))}
     </div>
+  )
+}
+
+/**
+ * A row under the Archive, drawn as a tree: the trunk (`after`) runs down the row at the Archive
+ * icon's centre — sidebar gutter 12 + row padding 10 + half the icon = 30px, i.e. 18px into a
+ * row with its 12px margin — and a branch (`before`) reaches from it towards the text. The last
+ * row's trunk stops at its branch. Both sit above the row's own background, so a selected row
+ * does not hide them.
+ */
+function treeRow(last: boolean) {
+  return cn(
+    "relative mx-3 flex h-8 items-center rounded-[10px] pl-9 text-left text-[12px] text-cw-text",
+    "before:absolute before:top-1/2 before:left-[18px] before:h-px before:w-3 before:bg-cw-placeholder/55",
+    "after:absolute after:top-0 after:left-[18px] after:w-px after:bg-cw-placeholder/55",
+    last ? "after:bottom-1/2" : "after:bottom-0"
   )
 }
 

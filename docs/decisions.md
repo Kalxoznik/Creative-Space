@@ -1469,7 +1469,8 @@ in `localStorage` under `cw.theme` (*Settings → Workspace → Appearance*, a S
 segment that applies at once); an inline script in `layout.tsx` sets `data-theme` before the first
 paint, and the `ThemePicker` reads the store through `useSyncExternalStore`, so nothing is rendered
 on the server that the client would flip. The dark values are the Figma file's Dark mode: window
-#1b2126, cards #262c31, text #eef2f3, the accent #eef2f4 with #15181c on it, the status colours a
+#1b2126, cards #2e353b (two steps up — the owner's first look found #262c31 too close to the
+window to read as cards), text #eef2f3, the accent #eef2f4 with #15181c on it, the status colours a
 notch brighter, tints at 16 % of their colour. Shadows become black and gain a hairline ring
 (`--cw-shadow-ring`), because a shadow on graphite is invisible; the glass, the sidebar, the
 scrollbar thumbs and the body gradient have their own light/dark pairs. `kanban-app.tsx` lost its
