@@ -124,7 +124,6 @@
      white card over the grey window and only shows where it is needed: a dialog over another
      white surface. */
   --cw-shadow-ring: light-dark(rgba(16, 24, 40, 0.07), rgba(255, 255, 255, 0.11));
-  --cw-shadow-ring-hover: light-dark(rgba(16, 24, 40, 0.14), rgba(255, 255, 255, 0.2));
   --cw-shadow-drag: light-dark(rgba(16, 24, 40, 0.2), rgba(0, 0, 0, 0.6));
   /* The task panel floats over the columns, so it is the other thing with a shadow. */
   --cw-shadow-panel: light-dark(rgba(16, 24, 40, 0.14), rgba(0, 0, 0, 0.5));
@@ -259,7 +258,7 @@
   }
   /* A card shows nothing under the pointer; the one being dragged floats. */
   .cw-drag-shadow {
-    box-shadow: 0 0 0 1px var(--cw-shadow-ring-hover), 0 16px 40px var(--cw-shadow-drag);
+    box-shadow: 0 16px 40px var(--cw-shadow-drag);
   }
   /* Frosted glass: a translucent surface that blurs what scrolls under it. */
   .cw-glass {
