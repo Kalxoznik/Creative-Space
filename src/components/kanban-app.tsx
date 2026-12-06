@@ -2225,7 +2225,7 @@ function TaskCardContent({
     <div
       className={cn(
         "flex w-full flex-col gap-[9px] rounded-[14px] bg-cw-surface p-[14px] text-left",
-        card.selected && "ring-[1.5px] ring-cw-accent/80",
+        card.selected && "ring-[1.5px] ring-inset ring-cw-accent/80",
         dragging && "cw-drag-shadow"
       )}
     >
