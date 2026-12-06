@@ -1514,4 +1514,17 @@ Save, which is a dialog's job); an Appearance submenu with System / Light / Dark
 dropped the same hour for the single row); a version line in the menu (the client has no version
 to show — the Mac app's *Help → Check for Updates…* is where that lives).
 
+## 2026-12-06 — The next release is 2.0.0, not 0.2.3
+
+**Decision:** The version goes from 0.2.2 to 2.0.0. The release carries the new look (light and
+dark, the tiles, the Settings menu, the archive tree, the app icon) together with the agent rules
+that were prepared as 0.2.3 and never shipped; the CHANGELOG folds the two into one 2.0.0 entry.
+The updater compares versions numerically, so 0.2.2 sees 2.0.0 as newer.
+
+**Why:** The owner's call — a new face and a new set of rules at once is a new generation of the
+product, and the number should say so to the people who download it.
+
+**Rejected:** 0.3.0 (reads as a patch next to the size of the change); shipping 0.2.3 first and
+the look later (two installs for the owner, two sets of notes for one piece of work).
+
 <!-- Copy the block above for the next entry, above this line. -->

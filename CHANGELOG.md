@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 — 2026-12-06
+
+The board's look is new, and the agents' rules from the unreleased 0.2.3 ship with it.
 
 - **A new look** — the board is restyled after the owner's reference: a cool grey-blue window,
   white rounded cards with no shadow and no hard border (a hairline; shadows only under the
@@ -30,7 +32,7 @@
   offers the other theme — *Dark theme* on a light screen, *Light theme* on a dark one — and
   switches at once. The Workspace tab, whose only field was never saved, is gone.
 
-## 0.2.3 — 2026-12-02
+The agents (from 0.2.3, which was never released on its own):
 
 - **The Architect's approval closes the card on whichever run it comes** — with Autopilot on, "to
   Review" or "to Done" from the board's Architect takes a card in In progress or Review to Done,
