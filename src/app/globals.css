@@ -98,7 +98,7 @@
   /* The outline of a field that waits for typing — the chat composer: brighter than a hairline,
      so it reads as active, not disabled. */
   --cw-input-ring: light-dark(rgba(16, 24, 40, 0.14), rgba(255, 255, 255, 0.22));
-  --cw-fill: light-dark(rgba(16, 24, 40, 0.045), rgba(255, 255, 255, 0.09));
+  --cw-fill: light-dark(rgba(16, 24, 40, 0.05), rgba(255, 255, 255, 0.09));
   --cw-fill-strong: light-dark(rgba(16, 24, 40, 0.08), rgba(255, 255, 255, 0.16));
   --cw-accent: light-dark(#15181c, #eef2f4);
   --cw-accent-hover: light-dark(#2a2f36, #ffffff);
@@ -175,18 +175,36 @@
   color-scheme: dark;
 }
 
+/* Frosted glass saturates what shows through it on the light window; on flat graphite that
+   only tints the columns blue, so the dark theme blurs without it. (A filter cannot take
+   light-dark(), hence the one pair of theme rules in this file.) */
+:root {
+  --cw-glass-saturate: 160%;
+  --cw-glass-saturate-soft: 140%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cw-glass-saturate: 100%;
+    --cw-glass-saturate-soft: 100%;
+  }
+}
+:root[data-theme="dark"] {
+  --cw-glass-saturate: 100%;
+  --cw-glass-saturate-soft: 100%;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply text-cw-text antialiased;
-    /* The window: a cool grey-blue (graphite in the dark) with a little light coming in from
-       the top left and a cooler shade in the bottom right. */
+    /* The window: a cool grey-blue with a little light coming in from the top left and a cooler
+       shade in the bottom right; in the dark a flat graphite, exactly the mock-up's. */
     background-color: var(--cw-bg);
     background-image:
-      radial-gradient(1200px 700px at 8% -10%, light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.05)), transparent 60%),
-      radial-gradient(900px 600px at 100% 110%, light-dark(rgba(168, 190, 206, 0.45), rgba(70, 95, 120, 0.28)), transparent 60%);
+      radial-gradient(1200px 700px at 8% -10%, light-dark(rgba(255, 255, 255, 0.75), transparent), transparent 60%),
+      radial-gradient(900px 600px at 100% 110%, light-dark(rgba(168, 190, 206, 0.45), transparent), transparent 60%);
     background-attachment: fixed;
   }
   html {
@@ -246,13 +264,13 @@
   /* Frosted glass: a translucent surface that blurs what scrolls under it. */
   .cw-glass {
     background-color: var(--cw-glass);
-    -webkit-backdrop-filter: saturate(160%) blur(24px);
-    backdrop-filter: saturate(160%) blur(24px);
+    -webkit-backdrop-filter: saturate(var(--cw-glass-saturate)) blur(24px);
+    backdrop-filter: saturate(var(--cw-glass-saturate)) blur(24px);
   }
   .cw-glass-soft {
     background-color: var(--cw-glass-soft);
-    -webkit-backdrop-filter: saturate(140%) blur(18px);
-    backdrop-filter: saturate(140%) blur(18px);
+    -webkit-backdrop-filter: saturate(var(--cw-glass-saturate-soft)) blur(18px);
+    backdrop-filter: saturate(var(--cw-glass-saturate-soft)) blur(18px);
   }
   .cw-sidebar {
     background-color: var(--cw-sidebar);
