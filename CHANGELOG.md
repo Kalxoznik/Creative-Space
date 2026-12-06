@@ -4,7 +4,7 @@
 
 - **A new look** — the board is restyled after the owner's reference: a cool grey-blue window,
   white rounded cards with no shadow and no hard border (a hairline; shadows only under the
-  card being dragged and the task panel), frosted-glass lists and a floating
+  card being dragged, the task panel and the menus), frosted-glass lists and a floating
   task panel, the system font (SF Pro on a Mac), one near-black accent for buttons and the
   selection, green for what is live (an agent running, the worker online), amber only for a card
   that waits for a person, red for failures. The sidebar shows *Agents · N live* and a green dot on
@@ -17,14 +17,14 @@
   branch reaches into each archive and each archived board.
 - **A dark theme** — the same surfaces in graphite: cards a step lighter than the window, the
   accent turns white, status colours brightened a notch so they read on dark. It follows the Mac's
-  appearance by default; *Settings → Appearance* pins it to Light or Dark (the choice is kept in
+  appearance by default; the Settings menu's last row switches it (the choice is kept in
   the browser's storage and applied before the first paint, so a pinned theme never flashes the
   other one). Every colour in the UI is a token with a light and a dark value, so the two themes
   cannot drift apart.
 - **Settings is a menu, not a window** — the sidebar's Settings row opens a menu above itself:
-  your name and handle, *Profile…* and *Notifications…* (each opens its dialog), and *Appearance*
-  with a submenu — System / Light / Dark, the current one ticked — that applies at once. The
-  Workspace tab, whose only field was never saved, is gone.
+  your name and handle, *Profile…* and *Notifications…* (each opens its dialog), and one row that
+  offers the other theme — *Dark theme* on a light screen, *Light theme* on a dark one — and
+  switches at once. The Workspace tab, whose only field was never saved, is gone.
 
 ## 0.2.3 — 2026-12-02
 

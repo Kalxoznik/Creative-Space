@@ -1466,14 +1466,15 @@ product); keeping the amber accent inside the new palette (two accents).
 **Decision:** Every token in `globals.css` is written `light-dark(light, dark)` — one definition
 per colour, no second block of overrides — and the theme is the root's `color-scheme`: `light dark`
 by default (the system decides), pinned by `data-theme="light|dark"` on `<html>`. The choice lives
-in `localStorage` under `cw.theme` (*Settings → Appearance*, a System / Light / Dark submenu that
-applies at once); an inline script in `layout.tsx` sets `data-theme` before the first paint, and
+in `localStorage` under `cw.theme` (the Settings menu's last row, which offers the other theme and
+applies at once; there is no "System" entry — the Mac's setting is the start, the row pins the
+choice); an inline script in `layout.tsx` sets `data-theme` before the first paint, and
 the menu reads the store through `useSyncExternalStore`, so nothing is rendered on the server that
 the client would flip. The dark values are the Figma file's Dark mode: window
 #1b2126, cards #2e353b (two steps up — the owner's first look found #262c31 too close to the
 window to read as cards), text #eef2f3, the accent #eef2f4 with #15181c on it, the status colours a
-notch brighter, tints at 16 % of their colour. Neither theme has shadows but two: under a card
-being dragged and under the task panel, the things that float over the board (the owner's call,
+notch brighter, tints at 16 % of their colour. Neither theme has shadows but under what floats
+over the board: a card being dragged, the task panel and the menus (the owner's call,
 first for dark — on graphite a shadow is a smudge — then for light too); a hairline ring (`--cw-shadow-ring`: 7 % ink on light, 11 % white on dark, stronger
 under the pointer) lifts cards, the selected row, menus, panels and dialogs instead; the glass,
 the sidebar, the
@@ -1497,18 +1498,20 @@ workspace, and the server must not render one theme and the client another).
 
 **Decision:** The sidebar's Settings row opens a menu (`SettingsMenu`) the way an account menu
 does: a header with the owner's name and handle, *Profile…* and *Notifications…* that open the
-dialog on that tab, and *Appearance* as a submenu to the right (System / Light / Dark, the
-current one ticked) that applies at once. The submenu hangs upward from its row because the menu
-sits at the window's bottom edge. The dialog keeps Profile and Notifications; the Workspace tab is
-gone — its workspace-name field was never saved and Appearance moved to the menu. The sidebar no
-longer clips its overflow, so the menu can extend past its right edge.
+dialog on that tab, and one row that offers the other theme — *Dark theme* on a light screen,
+*Light theme* on a dark one — and switches at once (no "System" entry: the owner wanted one row,
+not a choice of three). The dialog keeps Profile and Notifications; the Workspace tab is gone — its
+workspace-name field was never saved and the theme switch moved to the menu. The sidebar no longer
+clips its overflow, so the menu can extend past its right edge; menus float on a shadow like the
+task panel.
 
 **Why:** The owner wanted Settings "as a tooltip, not a window", after the Claude app's account
 menu: the three things the dialog held are one click each from the menu, and the theme switch is
-two hovers away instead of a dialog, a tab and a segment.
+one click instead of a dialog, a tab and a segment.
 
 **Rejected:** Inline forms in the popover (Profile and Telegram need fields, validation and a
-Save, which is a dialog's job); a version line in the menu (the client has no version to show —
-the Mac app's *Help → Check for Updates…* is where that lives).
+Save, which is a dialog's job); an Appearance submenu with System / Light / Dark (built, then
+dropped the same hour for the single row); a version line in the menu (the client has no version
+to show — the Mac app's *Help → Check for Updates…* is where that lives).
 
 <!-- Copy the block above for the next entry, above this line. -->

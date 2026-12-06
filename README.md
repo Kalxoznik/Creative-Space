@@ -39,7 +39,7 @@ Your boards are stored in `~/Library/Application Support/creative-space`.
 The app tells you when a newer version is out (**Help → Check for Updates…**).
 Telegram is optional and off by default; configure your own bot token and chat ID in
 **Settings → Notifications…** in the Mac app. The board follows the Mac's light or dark
-appearance; **Settings → Appearance** pins it to one.
+appearance; the last row of the **Settings** menu switches it.
 
 Windows and a signed build are next. To run from source on any platform, see *Quick start*.
 

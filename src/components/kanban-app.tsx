@@ -32,13 +32,10 @@ import {
   Bell,
   Bot,
   Calendar,
-  Check,
   ChevronDown,
-  ChevronRight,
   CircleUser,
   LayoutGrid,
   MessageCircle,
-  Monitor,
   Moon,
   Paperclip,
   Pencil,
@@ -48,7 +45,6 @@ import {
   SlidersHorizontal,
   SquareKanban,
   Sun,
-  SunMoon,
   Trash2,
   type LucideIcon,
 } from "lucide-react"
@@ -125,7 +121,6 @@ const inputClass =
  */
 const THEME_KEY = "cw.theme"
 type Theme = "system" | "light" | "dark"
-const THEMES: readonly [Theme, string][] = [["system", "System"], ["light", "Light"], ["dark", "Dark"]]
 
 function readTheme(): Theme {
   try {
@@ -156,24 +151,37 @@ function applyTheme(theme: Theme) {
   for (const listener of themeListeners) listener()
 }
 
-const THEME_ICONS: Record<Theme, LucideIcon> = { system: Monitor, light: Sun, dark: Moon }
+/** The theme on screen: the pinned one, else the Mac's. Changes with either. */
+function readEffectiveTheme(): "light" | "dark" {
+  const pinned = readTheme()
+  if (pinned !== "system") return pinned
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+}
+
+function subscribeEffectiveTheme(listener: () => void) {
+  const media = window.matchMedia("(prefers-color-scheme: dark)")
+  media.addEventListener("change", listener)
+  const unsubscribe = subscribeTheme(listener)
+  return () => {
+    media.removeEventListener("change", listener)
+    unsubscribe()
+  }
+}
 
 const MENU_ITEM =
   "flex h-9 w-full items-center gap-2.5 rounded-[9px] px-2.5 text-left text-[13px] font-medium text-cw-text hover:bg-cw-fill"
 
 /**
  * Settings as a menu, not a window: it opens above the sidebar's Settings row like an account
- * menu. Profile and Notifications open their dialog; Appearance is a submenu to the right
- * (System / Light / Dark, the current one ticked) that applies at once.
+ * menu. Profile and Notifications open their dialog; the last row offers the other theme —
+ * "Dark theme" on a light screen, "Light theme" on a dark one — and switches at once.
  */
 function SettingsMenu({ me, onOpen }: { me: Member; onOpen: (tab: SettingsTab) => void }) {
   const [open, setOpen] = useState(false)
-  const [appearanceOpen, setAppearanceOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
-  // localStorage is client-only: the server snapshot is "system", the client reads the store.
-  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "system" as Theme)
-  // The submenu hangs up from the Appearance row (the menu sits at the window's bottom edge).
-  const themeLabel = THEMES.find(([id]) => id === theme)?.[1] ?? "System"
+  // localStorage and matchMedia are client-only: the server snapshot is "light", the client reads the store.
+  const effective = useSyncExternalStore(subscribeEffectiveTheme, readEffectiveTheme, () => "light" as const)
+  const other: Theme = effective === "dark" ? "light" : "dark"
 
   useEffect(() => {
     if (!open) return
@@ -191,12 +199,8 @@ function SettingsMenu({ me, onOpen }: { me: Member; onOpen: (tab: SettingsTab) =
     }
   }, [open])
 
-  const close = () => {
-    setOpen(false)
-    setAppearanceOpen(false)
-  }
   const pick = (tab: SettingsTab) => {
-    close()
+    setOpen(false)
     onOpen(tab)
   }
 
@@ -206,10 +210,7 @@ function SettingsMenu({ me, onOpen }: { me: Member; onOpen: (tab: SettingsTab) =
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => {
-          setAppearanceOpen(false)
-          setOpen((value) => !value)
-        }}
+        onClick={() => setOpen((value) => !value)}
         className={cn(
           "mx-3 flex h-9 w-[calc(100%-24px)] items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] text-cw-text hover:bg-cw-fill",
           open && "bg-cw-fill"
@@ -235,35 +236,18 @@ function SettingsMenu({ me, onOpen }: { me: Member; onOpen: (tab: SettingsTab) =
             Notifications…
           </button>
           <div className="mx-1 my-1 h-px bg-cw-border" />
-          <div className="relative" onMouseEnter={() => setAppearanceOpen(true)}>
-            <button
-              type="button"
-              role="menuitem"
-              aria-haspopup="menu"
-              aria-expanded={appearanceOpen}
-              onClick={() => setAppearanceOpen((value) => !value)}
-              className={cn(MENU_ITEM, appearanceOpen && "bg-cw-fill")}
-            >
-              <SunMoon size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate">Appearance</span>
-              <span className="text-[12px] font-normal text-cw-secondary">{themeLabel}</span>
-              <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" className="text-cw-secondary" />
-            </button>
-            {appearanceOpen && (
-              <div role="menu" aria-label="Appearance" className="absolute bottom-[-6px] left-full z-50 ml-2.5 w-[180px] cw-menu-shadow rounded-[14px] bg-cw-surface p-1.5">
-                {THEMES.map(([id, label]) => {
-                  const Glyph = THEME_ICONS[id]
-                  return (
-                    <button key={id} type="button" role="menuitemradio" aria-checked={theme === id} onClick={() => applyTheme(id)} className={MENU_ITEM}>
-                      <Glyph size={16} strokeWidth={1.75} aria-hidden="true" />
-                      <span className="min-w-0 flex-1 truncate">{label}</span>
-                      {theme === id && <Check size={14} strokeWidth={2} aria-hidden="true" />}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              applyTheme(other)
+              setOpen(false)
+            }}
+            className={MENU_ITEM}
+          >
+            {other === "dark" ? <Moon size={16} strokeWidth={1.75} aria-hidden="true" /> : <Sun size={16} strokeWidth={1.75} aria-hidden="true" />}
+            {other === "dark" ? "Dark theme" : "Light theme"}
+          </button>
         </div>
       )}
     </div>
