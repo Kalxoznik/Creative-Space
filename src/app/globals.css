@@ -114,13 +114,16 @@
   --cw-info: light-dark(#3478f6, #6ea0ff);
   --cw-info-text: light-dark(#2457c5, #9cbfff);
   --cw-info-tint: light-dark(#e8f0fe, rgba(110, 160, 255, 0.16));
-  /* Shadows are faint ink on light surfaces and deep black on dark ones, where a hairline
-     ring does the lifting a shadow cannot. */
+  /* Shadows are faint ink on light surfaces. The dark theme has none — a hairline ring does
+     the lifting instead, a touch stronger under the pointer — except under a card being
+     dragged, which is the one thing that really floats. */
   --cw-shadow-ring: light-dark(transparent, rgba(255, 255, 255, 0.11));
-  --cw-shadow-1: light-dark(rgba(16, 24, 40, 0.04), rgba(0, 0, 0, 0.2));
-  --cw-shadow-2: light-dark(rgba(16, 24, 40, 0.05), rgba(0, 0, 0, 0.28));
-  --cw-shadow-3: light-dark(rgba(16, 24, 40, 0.1), rgba(0, 0, 0, 0.4));
-  --cw-shadow-4: light-dark(rgba(16, 24, 40, 0.18), rgba(0, 0, 0, 0.55));
+  --cw-shadow-ring-hover: light-dark(transparent, rgba(255, 255, 255, 0.2));
+  --cw-shadow-1: light-dark(rgba(16, 24, 40, 0.04), transparent);
+  --cw-shadow-2: light-dark(rgba(16, 24, 40, 0.05), transparent);
+  --cw-shadow-3: light-dark(rgba(16, 24, 40, 0.1), transparent);
+  --cw-shadow-4: light-dark(rgba(16, 24, 40, 0.18), transparent);
+  --cw-shadow-drag: light-dark(rgba(16, 24, 40, 0.18), rgba(0, 0, 0, 0.6));
   --cw-scroll-thumb: light-dark(rgba(16, 24, 40, 0.18), rgba(255, 255, 255, 0.18));
   --cw-scroll-thumb-hover: light-dark(rgba(16, 24, 40, 0.3), rgba(255, 255, 255, 0.3));
   --cw-glass: light-dark(rgba(255, 255, 255, 0.72), rgba(46, 53, 59, 0.92));
@@ -234,10 +237,10 @@
   }
   /* A card lifting under the pointer, and the one being dragged. */
   .cw-hover-shadow:hover {
-    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 8px 24px var(--cw-shadow-3);
+    box-shadow: 0 0 0 1px var(--cw-shadow-ring-hover), 0 8px 24px var(--cw-shadow-3);
   }
   .cw-drag-shadow {
-    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 16px 40px var(--cw-shadow-4);
+    box-shadow: 0 0 0 1px var(--cw-shadow-ring-hover), 0 16px 40px var(--cw-shadow-drag);
   }
   /* Frosted glass: a translucent surface that blurs what scrolls under it. */
   .cw-glass {

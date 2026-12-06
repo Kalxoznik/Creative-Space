@@ -15,7 +15,8 @@
   its board icons. The Archive in the sidebar opens as a tree: a trunk drops from its icon and a
   branch reaches into each archive and each archived board.
 - **A dark theme** — the same surfaces in graphite: cards a step lighter than the window, the
-  accent turns white, status colours brightened a notch so they read on dark. It follows the Mac's
+  accent turns white, status colours brightened a notch so they read on dark, no shadows except
+  under a card being dragged. It follows the Mac's
   appearance by default; *Settings → Workspace → Appearance* pins it to Light or Dark (the choice
   is kept in the browser's storage and applied before the first paint, so a pinned theme never
   flashes the other one). Every colour in the UI is a token with a light and a dark value, so the

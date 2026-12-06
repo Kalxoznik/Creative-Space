@@ -1177,18 +1177,17 @@ function ArchiveNavSection({
 }
 
 /**
- * A row under the Archive, drawn as a tree: the trunk (`after`) runs down the row at the Archive
- * icon's centre — sidebar gutter 12 + row padding 10 + half the icon = 30px, i.e. 18px into a
- * row with its 12px margin — and a branch (`before`) reaches from it towards the text. The last
- * row's trunk stops at its branch. Both sit above the row's own background, so a selected row
- * does not hide them.
+ * A row under the Archive, drawn as a tree. The trunk runs at the Archive icon's centre —
+ * sidebar gutter 12 + row padding 10 + half the icon = 30px, i.e. 18px into a row with its 12px
+ * margin. `before` is the elbow: down from the row's top, a rounded corner, then out towards the
+ * text; `after` carries the trunk on below the elbow to the next row, and the last row has none.
+ * Both sit above the row's own background, so a selected row does not hide them.
  */
 function treeRow(last: boolean) {
   return cn(
     "relative mx-3 flex h-8 items-center rounded-[10px] pl-9 text-left text-[12px] text-cw-text",
-    "before:absolute before:top-1/2 before:left-[18px] before:h-px before:w-3 before:bg-cw-placeholder/55",
-    "after:absolute after:top-0 after:left-[18px] after:w-px after:bg-cw-placeholder/55",
-    last ? "after:bottom-1/2" : "after:bottom-0"
+    "before:absolute before:top-0 before:left-[18px] before:h-1/2 before:w-3 before:rounded-bl-[7px] before:border-b before:border-l before:border-cw-placeholder/55",
+    !last && "after:absolute after:top-1/2 after:bottom-0 after:left-[18px] after:w-px after:bg-cw-placeholder/55"
   )
 }
 
