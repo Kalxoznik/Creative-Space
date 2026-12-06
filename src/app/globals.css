@@ -220,10 +220,11 @@
 }
 
 @layer utilities {
-  /* A card on the window: a surface, rounded, a faint lift — no hard border. In the dark the
-     lift is a hairline instead, because a shadow on graphite is invisible. */
+  /* A card on the window: a surface, rounded, no border and no shadow. */
+  /* A card is a step lighter than what it sits on in both themes, so it needs no edge at all;
+     the ring appears only under the pointer (.cw-hover-shadow). */
   .cw-card-shadow {
-    box-shadow: 0 0 0 1px var(--cw-shadow-ring);
+    box-shadow: none;
   }
   /* The sidebar is a lighter region of the window, parted from it by a hairline only. */
   .cw-sidebar-shadow {

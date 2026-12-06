@@ -3688,7 +3688,7 @@ function AgentsView({
                         ).join(", ") || "no boards"}`}
                     </span>
                   </div>
-                  <Icon src="/icons/edit.svg" size={14} className="opacity-0 group-hover/agent:opacity-60" />
+                  <Icon src="/icons/edit.svg" size={14} className="shrink-0 text-cw-placeholder group-hover/agent:text-cw-secondary" />
                 </button>
               )
             })}
@@ -5317,7 +5317,7 @@ export function KanbanApp() {
 
           {/* Detail panel — driven by the selected card */}
           {panelTask && activeBoard && (
-            <aside className="cw-panel-shadow cw-glass relative z-10 mr-5 mb-5 mt-1 flex w-[22%] min-w-[320px] shrink-0 flex-col overflow-hidden rounded-[20px]">
+            <aside className="cw-panel-shadow cw-glass relative z-10 mr-5 mb-5 mt-1 flex w-[24%] min-w-[340px] shrink-0 flex-col overflow-hidden rounded-[20px]">
               <div className="flex h-12 shrink-0 items-center justify-between border-b border-cw-border pl-2 pr-4">
                 <button
                   type="button"
