@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.2 — 2026-12-07
 
 - **The red dot clears once you have looked** — a board's tile shows the red dot only for cards
   waiting for you that you have not opened since they asked; opening the card's panel clears it,

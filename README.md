@@ -21,9 +21,9 @@ the Claude Code or Codex CLI you already have installed, on your own subscriptio
 
 ## Download (Mac)
 
-Download [**Creative.Space-2.0.1-arm64.dmg**](https://github.com/Kalxoznik/Creative-Space/releases/download/v2.0.1/Creative.Space-2.0.1-arm64.dmg)
+Download [**Creative.Space-2.0.2-arm64.dmg**](https://github.com/Kalxoznik/Creative-Space/releases/download/v2.0.2/Creative.Space-2.0.2-arm64.dmg)
 for **Apple silicon (arm64)**. This release does not include an Intel Mac installer.
-See the [2.0.1 release](https://github.com/Kalxoznik/Creative-Space/releases/tag/v2.0.1) for release notes.
+See the [2.0.2 release](https://github.com/Kalxoznik/Creative-Space/releases/tag/v2.0.2) for release notes.
 
 1. Open the downloaded DMG and drag **Creative Space** into **Applications**.
 2. Open **Creative Space** from Applications.
