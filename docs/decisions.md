@@ -1527,4 +1527,30 @@ product, and the number should say so to the people who download it.
 **Rejected:** 0.3.0 (reads as a patch next to the size of the change); shipping 0.2.3 first and
 the look later (two installs for the owner, two sets of notes for one piece of work).
 
+## 2026-12-07 — The Mac app keeps a run file and stops its own stale board before choosing a port
+
+**Decision:** `electron/main.mjs` writes `run.json` (its PID, the port, and for the board and
+the worker their PID and the script path they were started with) to the app data folder as each
+child starts, and deletes it in `before-quit` after `stopChildren()`. `launch()` calls
+`reapStale()` before `boardPort()`: a PID from the file is stopped only if it is alive *and*
+`ps -o command=` still names that script (`electron/run-file.mjs`, `stillOurs`), SIGTERM to its
+group, three seconds, SIGKILL, then a wait for 43123 to free. Anything else — a reused PID, a
+board from `npm run up` — is left alone and the app falls back to a free port as before. On a
+port other than 43123 the window title carries the address and *Help* lists it with *Open Board
+in Browser*.
+
+**Why:** The children are detached on purpose (own process groups, so Ctrl-C and a launcher
+crash do not take an agent run with them), and the updater never relaunches anything — it only
+opens the .dmg. So the orphan comes from the install itself: replacing the running bundle pulls
+the files from under the old launcher and its board; the launcher crashes or is force-quit,
+`before-quit` never runs, and the board survives holding the port, unable to serve (its `.next`
+chunks are gone) and deaf to SIGTERM (Next's graceful stop waits for the requests that hang).
+The owner saw several "Creative" processes at once, a dead 43123, the new app on a random port
+and `npm run up` refused. Cleaning up on the next launch needs no signed app and no daemon.
+
+**Rejected:** Killing whatever listens on 43123 (that is `npm run up` half the time — BI-91);
+a parent-death watch inside the board (Next's `server.js` is not ours to edit, and a wrapper
+adds a process to every run); keeping the children attached to the launcher (then Ctrl-C under
+`npm run app` and any launcher crash kill a run in flight).
+
 <!-- Copy the block above for the next entry, above this line. -->

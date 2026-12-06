@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **No orphaned board after a crash or an update** — the Mac app writes the PIDs of its board
+  and worker to `run.json` in its data folder and removes it on a clean quit. A launcher that
+  dies without quitting (kill -9, a crash, the bundle replaced under it while it ran) used to
+  leave a board holding 127.0.0.1:43123 that answered nothing and ignored SIGTERM, so the next
+  app took a random port and `npm run up` failed with EADDRINUSE. Now the next launch stops what
+  the file names — only if the process is alive and still runs the script the app started, never
+  a `npm run up` or a reused PID — and takes 43123 back. When the port is not 43123 after all,
+  the window title says so, and *Help* shows "Board running at http://127.0.0.1:<port>" with
+  *Open Board in Browser* next to it.
+
 ## 2.0.1 — 2026-12-06
 
 - **Review against the mock-ups** — cards lose their hairline in both themes (they are a step

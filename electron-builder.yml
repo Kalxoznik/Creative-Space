@@ -8,6 +8,7 @@ directories:
   output: release
 files:
   - electron/main.mjs
+  - electron/run-file.mjs
   - electron/updates.mjs
   - package.json
   - "!node_modules/**"

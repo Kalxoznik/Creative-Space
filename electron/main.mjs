@@ -1,6 +1,9 @@
 // Creative Space as a Mac app: the Electron main process is only a launcher. It starts the
 // board (the Next.js standalone server) and the agent worker as hidden child processes on a
 // free 127.0.0.1 port, opens one window on the board, and stops both when the app quits.
+// Their PIDs go to the run file in the app data folder; a launcher that dies without quitting
+// (kill -9, a crash, an update replacing the bundle under it) leaves them running, and the
+// next launch stops them before it picks the port — see reapStale().
 //
 // The children are Electron's own binary with ELECTRON_RUN_AS_NODE=1 — the same Node that
 // `node:sqlite` was checked against — so the app needs no Node on the Mac.
@@ -15,12 +18,13 @@
 //   npm run dist:mac   # Creative Space.dmg in release/
 
 import { app, BrowserWindow, dialog, Menu, shell } from "electron"
-import { spawn } from "node:child_process"
+import { spawn, spawnSync } from "node:child_process"
 import fs from "node:fs"
 import net from "node:net"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { formatRunFile, parseRunFile, stillOurs } from "./run-file.mjs"
 import { createUpdater } from "./updates.mjs"
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
@@ -45,6 +49,8 @@ const DATA = app.getPath("userData")
 const DB_PATH = path.join(DATA, "data", "board.db")
 const UPLOADS_DIR = path.join(DATA, "uploads")
 const LOG_DIR = path.join(DATA, "logs")
+// The PIDs of the board and the worker this launcher started (electron/run-file.mjs).
+const RUN_FILE = path.join(DATA, "run.json")
 
 function agentPath() {
   const nvm = path.join(HOME, ".nvm", "versions", "node")
@@ -107,8 +113,10 @@ function portFree(port) {
 }
 
 async function boardPort() {
-  return (await portFree(PREFERRED_PORT)) ? PREFERRED_PORT : freePort()
+  boardPort.current = (await portFree(PREFERRED_PORT)) ? PREFERRED_PORT : await freePort()
+  return boardPort.current
 }
+boardPort.current = null
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -124,6 +132,16 @@ function freePort() {
 
 const children = []
 let quitting = false
+let boardUrl = null
+
+function appLog(line) {
+  try {
+    fs.mkdirSync(LOG_DIR, { recursive: true })
+    fs.appendFileSync(path.join(LOG_DIR, "app.log"), `${new Date().toISOString()} ${line}\n`)
+  } catch {
+    // logging is best effort
+  }
+}
 
 function start(label, script, cwd, env) {
   fs.mkdirSync(LOG_DIR, { recursive: true })
@@ -143,8 +161,73 @@ function start(label, script, cwd, env) {
     dialog.showErrorBox("Creative Space", `The ${label} stopped (${signal ?? code}). See ${path.join(LOG_DIR, `${label}.log`)}`)
     app.quit()
   })
+  child.label = label
+  child.script = script
   children.push(child)
+  writeRunFile()
   return child
+}
+
+// --- The run file: what to stop next time, if this launcher never gets to stop it ---------
+
+function writeRunFile() {
+  try {
+    fs.writeFileSync(RUN_FILE, formatRunFile({ appPid: process.pid, port: boardPort.current, children }))
+  } catch (error) {
+    appLog(`run file not written: ${error.message}`)
+  }
+}
+
+function removeRunFile() {
+  fs.rmSync(RUN_FILE, { force: true })
+}
+
+function commandOf(pid) {
+  const ps = spawnSync("ps", ["-o", "command=", "-p", String(pid)], { encoding: "utf8" })
+  return ps.status === 0 ? ps.stdout.trim() : ""
+}
+
+function alive(pid) {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Before choosing a port: a previous launcher that died without its before-quit — kill -9, a
+ * crash, the bundle replaced under it by an update — left its board and worker running, and
+ * the board keeps 127.0.0.1:43123 while answering nothing. Stop what the run file names, if it
+ * is still alive and still runs the script we started it with (electron/run-file.mjs), the
+ * way a clean quit would: SIGTERM to the group, a few seconds, then SIGKILL.
+ */
+async function reapStale(graceMs = 3_000) {
+  let text = ""
+  try {
+    text = fs.readFileSync(RUN_FILE, "utf8")
+  } catch {
+    return // no previous run, or it quit cleanly
+  }
+  const previous = parseRunFile(text)
+  removeRunFile()
+  if (!previous) return
+  const stale = previous.children.filter((child) => alive(child.pid) && stillOurs(child, commandOf(child.pid)))
+  if (stale.length === 0) return
+  appLog(`stale ${stale.map((c) => `${c.label} ${c.pid}`).join(", ")} from a previous run — stopping`)
+  const groups = stale.map((child) => ({ pid: child.pid }))
+  for (const group of [...groups].reverse()) signalGroup(group, "SIGTERM")
+  const started = Date.now()
+  while (groups.some((group) => signalGroup(group, 0)) && Date.now() - started < graceMs) {
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  for (const group of groups) signalGroup(group, "SIGKILL")
+  // The listening socket closes with the process; give the kernel a moment to release the port.
+  const freed = Date.now()
+  while (!(await portFree(PREFERRED_PORT)) && Date.now() - freed < 2_000) {
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
 }
 
 // Each child leads its own process group, and the `claude` / `codex` a run spawns stays in the
@@ -199,6 +282,14 @@ const updater = createUpdater({
 function buildMenu() {
   const found = updater.available
   const checkItem = { label: "Check for Updates…", click: () => updater.check({ manual: true }) }
+  // Outside tools (a browser, curl, a script) need the port, which is not always 43123.
+  const boardItems = boardUrl
+    ? [
+        { label: `Board running at ${boardUrl}`, enabled: false },
+        { label: "Open Board in Browser", click: () => shell.openExternal(boardUrl) },
+        { type: "separator" },
+      ]
+    : []
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       {
@@ -238,7 +329,7 @@ function buildMenu() {
       { role: "editMenu" },
       { role: "viewMenu" },
       { role: "windowMenu" },
-      { role: "help", submenu: [checkItem] },
+      { role: "help", submenu: [...boardItems, checkItem] },
     ])
   )
 }
@@ -247,8 +338,12 @@ async function launch() {
   buildMenu()
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true })
   fs.mkdirSync(UPLOADS_DIR, { recursive: true })
+  await reapStale()
   const port = await boardPort()
   const url = `http://127.0.0.1:${port}`
+  boardUrl = url
+  buildMenu()
+  if (port !== PREFERRED_PORT) appLog(`port ${PREFERRED_PORT} is taken by something else — the board is at ${url}`)
   const env = {
     PATH: agentPath(),
     GIT_EXEC_PATH: path.join(layout.git, "libexec", "git-core"),
@@ -268,7 +363,12 @@ async function launch() {
   // Unpackaged runs (`npm run electron`) would show Electron's own Dock icon; the packaged
   // app gets electron/icon.png through electron-builder.
   if (!app.isPackaged && process.platform === "darwin") app.dock?.setIcon(path.join(REPO, "electron", "icon.png"))
-  const window = new BrowserWindow({ width: 1440, height: 900, title: "Creative Space", show: false })
+  // On an unusual port the title says so; the page's own <title> must not overwrite it.
+  const title = port === PREFERRED_PORT ? "Creative Space" : `Creative Space — 127.0.0.1:${port}`
+  const window = new BrowserWindow({ width: 1440, height: 900, title, show: false })
+  window.on("page-title-updated", (event) => {
+    if (port !== PREFERRED_PORT) event.preventDefault()
+  })
   // Links out of the board (a card's URL, docs) open in the browser, not in the app's window.
   window.webContents.setWindowOpenHandler(({ url: target }) => {
     shell.openExternal(target)
@@ -295,7 +395,10 @@ else {
   app.on("window-all-closed", () => app.quit())
   app.on("before-quit", (event) => {
     event.preventDefault()
-    stopChildren().then(() => app.exit())
+    stopChildren().then(() => {
+      removeRunFile()
+      app.exit()
+    })
   })
   // Ctrl-C under `npm run app`: the children are in their own groups, so only Electron gets it.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => app.quit())
