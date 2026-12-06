@@ -587,10 +587,14 @@ function BoardTile({ board, size, className }: { board: Pick<Board, "key" | "ico
       </span>
     )
   }
+  // Caps render a hair above the middle of their line box at these sizes (measured at 8×, and
+  // the browser snaps the line to whole pixels); a little top padding puts them on the tile's
+  // optical centre.
+  const lift = 2
   return (
     <span
-      className={cn("flex shrink-0 items-center justify-center bg-cw-accent pb-[0.12em] font-bold leading-none tracking-tight text-cw-on-accent", className)}
-      style={{ width: size, height: size, borderRadius: radius, fontSize: key.length > 2 ? size * 0.3 : size * 0.36 }}
+      className={cn("flex shrink-0 items-center justify-center bg-cw-accent font-bold leading-none tracking-tight text-cw-on-accent", className)}
+      style={{ width: size, height: size, borderRadius: radius, paddingTop: lift, fontSize: key.length > 2 ? size * 0.3 : size * 0.36 }}
     >
       {key}
     </span>
@@ -963,7 +967,7 @@ function WelcomeModal({ onDone }: { onDone: () => void }) {
         }}
       >
         <div className="flex items-center gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-cw-accent pb-[0.12em] text-[15px] font-bold leading-none tracking-tight text-cw-on-accent">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-cw-accent pt-px text-[15px] font-bold leading-none tracking-tight text-cw-on-accent">
             CS
           </span>
           <div>
@@ -1413,7 +1417,7 @@ function BoardNavItem({
               role="status"
               aria-label={`${needsOwner} ${needsOwner === 1 ? "card waits" : "cards wait"} for you`}
               title={`${needsOwner} ${needsOwner === 1 ? "card waits" : "cards wait"} for you`}
-              className={cn("absolute -top-[3px] -right-[3px] size-2.5 rounded-full bg-cw-danger ring-2", active ? "ring-cw-surface" : "ring-cw-bg")}
+              className={cn("absolute -top-[2px] -right-[2px] size-[7px] rounded-full bg-cw-danger ring-[1.5px]", active ? "ring-cw-surface" : "ring-cw-bg")}
             />
           )}
         </span>
@@ -5042,7 +5046,7 @@ export function KanbanApp() {
       <aside className="cw-sidebar-shadow relative z-10 flex w-[232px] shrink-0 flex-col border-r border-cw-border cw-sidebar">
         <div className="cw-scrollbar flex w-full flex-1 flex-col overflow-y-auto pb-3">
           <div className="flex h-16 shrink-0 items-center gap-2.5 px-5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-cw-accent pb-[0.12em] text-[12px] font-bold leading-none tracking-tight text-cw-on-accent">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-cw-accent text-[12px] font-bold leading-none tracking-tight text-cw-on-accent">
               CS
             </span>
             <div className="flex min-w-0 flex-col">
