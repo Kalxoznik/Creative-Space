@@ -44,6 +44,7 @@
   --color-cw-secondary: var(--cw-secondary);
   --color-cw-placeholder: var(--cw-placeholder);
   --color-cw-border: var(--cw-border);
+  --color-cw-input-ring: var(--cw-input-ring);
   --color-cw-fill: var(--cw-fill);
   --color-cw-fill-strong: var(--cw-fill-strong);
   --color-cw-accent: var(--cw-accent);
@@ -94,6 +95,9 @@
   --cw-secondary: light-dark(#5f6670, #aab3b8);
   --cw-placeholder: light-dark(#98a0a8, #6f7a81);
   --cw-border: light-dark(rgba(16, 24, 40, 0.08), rgba(255, 255, 255, 0.1));
+  /* The outline of a field that waits for typing — the chat composer: brighter than a hairline,
+     so it reads as active, not disabled. */
+  --cw-input-ring: light-dark(rgba(16, 24, 40, 0.14), rgba(255, 255, 255, 0.22));
   --cw-fill: light-dark(rgba(16, 24, 40, 0.045), rgba(255, 255, 255, 0.09));
   --cw-fill-strong: light-dark(rgba(16, 24, 40, 0.08), rgba(255, 255, 255, 0.16));
   --cw-accent: light-dark(#15181c, #eef2f4);

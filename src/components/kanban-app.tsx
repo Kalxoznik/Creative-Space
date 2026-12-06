@@ -3190,7 +3190,7 @@ function TaskModal({
                 ? confirmDelete
                   ? "bg-cw-danger text-white hover:bg-[#cc3d42]"
                   : "text-cw-danger hover:bg-cw-danger-tint"
-                : "text-cw-danger opacity-40"
+                : "text-cw-danger opacity-65"
             )}
           >
             {confirmDelete ? "Confirm delete" : "Delete"}
@@ -5524,7 +5524,7 @@ export function KanbanApp() {
                         )
                       }
                     }}
-                    className="cw-scrollbar block h-full w-full resize-none rounded-[14px] border border-transparent bg-cw-surface py-[10px] pr-[36px] pl-3 text-[12px] leading-[1.4] text-cw-text outline-none ring-1 ring-cw-border placeholder:text-cw-placeholder focus:ring-cw-text/20"
+                    className="cw-scrollbar block h-full w-full resize-none rounded-[14px] border border-transparent bg-cw-surface py-[10px] pr-[36px] pl-3 text-[12px] leading-[1.4] text-cw-text outline-none ring-1 ring-cw-input-ring placeholder:text-cw-placeholder focus:ring-cw-text/40"
                     placeholder="Write a message… use @ to mention"
                   />
                   {/* While a run is live the corner button stops it; Enter still sends. */}
