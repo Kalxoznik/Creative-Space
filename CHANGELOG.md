@@ -10,7 +10,9 @@
   a board where an agent works; the header shows the board as a tile with its name; the Agents
   page opens with Worker and Memory cards and lists the agents with a live dot and the card each
   one is on. Every screen follows: the task panel and its chat, the create / edit dialogs, Board
-  details, Settings, the first-launch welcome, menus and the archive.
+  details, Settings, the first-launch welcome, menus and the archive. The icons are Lucide's
+  (one line weight, `currentColor`), keyed by the paths boards store, so an old database keeps
+  its board icons.
 
 ## 0.2.3 — 2026-12-02
 

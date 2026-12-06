@@ -1448,8 +1448,10 @@ stack (`-apple-system`, SF Pro on a Mac, Inter behind it) — the Google-font im
 a build needs no network. Utilities: `.cw-glass`, `.cw-glass-soft` (backdrop blur), `.cw-dot-live`.
 Structure is unchanged: sidebar, header, lists, the task panel on the right. The sidebar gains
 *Agents · N live* and a live dot per board; the header shows the board as a tile; the Agents
-page gets Worker / Memory cards and a list with a live dot per agent. The icon SVGs were recoloured
-to the new greys.
+page gets Worker / Memory cards and a list with a live dot per agent. The icons come from
+`lucide-react` (already a dependency) through the `Icon` component, keyed by the old `/icons/*.svg`
+paths — `boards.icon` stores a path — with an `<img>` fallback for a path it does not know; the
+hand-drawn SVG files are gone.
 
 **Why:** The owner designed the direction in Figma and asked for every screen in it; the amber
 accent and the warm greys of the first design clashed with it, and a visual restyle without

@@ -25,7 +25,26 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { ArrowUp } from "lucide-react"
+import {
+  Archive,
+  ArrowLeft,
+  ArrowUp,
+  Bot,
+  Calendar,
+  ChevronDown,
+  CircleUser,
+  LayoutGrid,
+  MessageCircle,
+  Paperclip,
+  Pencil,
+  Plus,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  SquareKanban,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react"
 import { IMAGE_RE, joinImages, splitImages } from "@/lib/attachments"
 import { AVATAR_STYLES } from "@/lib/kanban-data"
 import { api } from "@/lib/api"
@@ -355,6 +374,30 @@ function agentConfigLabel(agent: Member): string {
 // ---------------------------------------------------------------------------
 // Presentational pieces (unchanged look from the Figma layout)
 
+/**
+ * The icon set is Lucide, keyed by the paths the rest of the UI (and the boards table) still
+ * use: `board.icon` is stored as a path, so an old database keeps working. A path with no glyph
+ * here falls back to the image it names.
+ */
+const ICONS: Record<string, LucideIcon> = {
+  "/icons/archive.svg": Archive,
+  "/icons/arrow-left.svg": ArrowLeft,
+  "/icons/avatar.svg": CircleUser,
+  "/icons/bot.svg": Bot,
+  "/icons/calendar.svg": Calendar,
+  "/icons/chevron-down.svg": ChevronDown,
+  "/icons/comment.svg": MessageCircle,
+  "/icons/edit.svg": Pencil,
+  "/icons/filter.svg": SlidersHorizontal,
+  "/icons/grid.svg": LayoutGrid,
+  "/icons/layout-grid.svg": SquareKanban,
+  "/icons/layout-grid-1.svg": LayoutGrid,
+  "/icons/paperclip.svg": Paperclip,
+  "/icons/plus.svg": Plus,
+  "/icons/search.svg": Search,
+  "/icons/settings.svg": Settings,
+}
+
 function Icon({
   src,
   alt = "",
@@ -366,9 +409,21 @@ function Icon({
   size: number
   className?: string
 }) {
+  const Glyph = ICONS[src]
+  if (!Glyph) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt={alt} width={size} height={size} className={cn("shrink-0", className)} />
+    )
+  }
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} width={size} height={size} className={cn("shrink-0", className)} />
+    <Glyph
+      size={size}
+      strokeWidth={1.75}
+      aria-hidden={alt ? undefined : true}
+      aria-label={alt || undefined}
+      className={cn("shrink-0 text-cw-secondary", className)}
+    />
   )
 }
 
@@ -1134,9 +1189,7 @@ function BoardMenu({
             onClick={() => pick(onDelete)}
             className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-danger hover:bg-[#fdecec]"
           >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4 4.5l.7 8.2a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-8.2M6.5 7v4M9.5 7v4" />
-            </svg>
+            <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
             Delete
           </button>
         </div>
@@ -2341,9 +2394,7 @@ function ColumnHeader({
               }}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-text hover:bg-cw-fill"
             >
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M2 3.5h12v3H2zM3 6.5v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-6M6.5 9.5h3" />
-              </svg>
+              <Archive size={14} strokeWidth={1.75} aria-hidden="true" />
               Archive all cards
             </button>
           )}
@@ -2353,9 +2404,7 @@ function ColumnHeader({
             onClick={() => void remove()}
             className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-danger hover:bg-[#fdecec]"
           >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4 4.5l.7 8.2a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-8.2M6.5 7v4M9.5 7v4" />
-            </svg>
+            <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
             Delete list
           </button>
         </div>
@@ -4903,11 +4952,11 @@ export function KanbanApp() {
           <div className="flex min-w-0 items-center gap-3">
             {view === "agents" ? (
               <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-cw-accent">
-                <Icon src="/icons/bot.svg" size={18} className="invert" />
+                <Icon src="/icons/bot.svg" size={18} className="text-white" />
               </span>
             ) : activeBoard ? (
               <span className="cw-card-shadow flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-white">
-                <Icon src={activeBoard.icon} size={18} />
+                <Icon src={activeBoard.icon} size={18} className="text-cw-text" />
               </span>
             ) : null}
             <h1 className="min-w-0 truncate text-[19px] font-semibold tracking-[-0.01em] text-cw-text">
