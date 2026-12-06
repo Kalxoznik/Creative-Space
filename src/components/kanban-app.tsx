@@ -90,7 +90,7 @@ type ModalState =
 // Small helpers
 
 const inputClass =
-  "w-full rounded-lg border border-cw-border bg-white px-3 py-2.5 text-[13px] text-cw-text placeholder:text-cw-placeholder outline-none focus:border-cw-accent"
+  "w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text placeholder:text-cw-placeholder outline-none focus:border-cw-border focus:bg-white"
 
 /**
  * Drop where the pointer is: the card or column under the cursor wins. Only
@@ -264,7 +264,7 @@ function AttachmentStrip({
             type="button"
             onClick={() => onRemove(url)}
             aria-label="Remove image"
-            className="absolute -right-1.5 -top-1.5 flex size-[18px] items-center justify-center rounded-full border border-cw-border bg-white text-[11px] leading-none text-cw-secondary hover:bg-[#faf9f7]"
+            className="absolute -right-1.5 -top-1.5 flex size-[18px] items-center justify-center rounded-full border border-cw-border bg-white text-[11px] leading-none text-cw-secondary hover:bg-cw-fill"
           >
             ×
           </button>
@@ -435,8 +435,8 @@ function UserMenu({ me, onOpenSettings }: { me: Member; onOpenSettings: () => vo
         aria-label="Account menu"
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "rounded-full outline-none transition ring-offset-2 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#e8ab24]",
-          open && "ring-2 ring-[#e8ab24]"
+          "rounded-full outline-none transition ring-offset-2 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-cw-accent/30",
+          open && "ring-2 ring-cw-accent/30"
         )}
       >
         <Avatar initials={me.initials} tone={me.tone} size={32} />
@@ -445,7 +445,7 @@ function UserMenu({ me, onOpenSettings }: { me: Member; onOpenSettings: () => vo
       {open && (
         <div
           role="menu"
-          className="absolute top-full right-0 z-40 mt-2 w-[220px] overflow-hidden rounded-xl border border-cw-border bg-white shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
+          className="absolute top-full right-0 z-40 mt-2 w-[220px] overflow-hidden cw-menu-shadow rounded-[14px] bg-white"
         >
           <div className="flex items-center gap-2.5 border-b border-cw-border px-3 py-3">
             <Avatar initials={me.initials} tone={me.tone} size={36} />
@@ -462,7 +462,7 @@ function UserMenu({ me, onOpenSettings }: { me: Member; onOpenSettings: () => vo
                 setOpen(false)
                 onOpenSettings()
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-text hover:bg-[#fff8e9]"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-text hover:bg-cw-fill"
             >
               <Icon src="/icons/settings.svg" size={14} />
               Settings
@@ -535,17 +535,17 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
       onClick={onClose}
     >
       <div
-        className="cw-modal-shadow flex max-h-[min(640px,90vh)] w-[560px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-xl border border-cw-border bg-white"
+        className="cw-modal-shadow flex max-h-[min(640px,90vh)] w-[560px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-white"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-cw-border py-4 pl-5 pr-4">
-          <h2 id="settings-title" className="text-lg font-bold text-cw-text">
+          <h2 id="settings-title" className="text-[17px] font-semibold tracking-[-0.01em] text-cw-text">
             Settings
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex size-7 items-center justify-center rounded-md border border-cw-border bg-cw-bg text-base font-bold text-cw-secondary hover:bg-[#eceae6]"
+            className="flex size-7 items-center justify-center rounded-full bg-cw-fill text-base font-semibold text-cw-secondary hover:bg-cw-fill-strong"
             aria-label="Close"
           >
             ×
@@ -553,7 +553,7 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
         </div>
 
         <div className="flex min-h-0 flex-1">
-          <nav className="flex w-[160px] shrink-0 flex-col gap-1 border-r border-cw-border bg-[#fafaf8] p-3">
+          <nav className="flex w-[160px] shrink-0 flex-col gap-1 border-r border-cw-border bg-cw-warm-soft p-3">
             {(
               [
                 ["profile", "Profile"],
@@ -566,8 +566,8 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
                 type="button"
                 onClick={() => setActiveTab(id)}
                 className={cn(
-                  "rounded-lg px-3 py-2 text-left text-[12px] font-semibold",
-                  activeTab === id ? "bg-white text-cw-text shadow-sm" : "text-cw-secondary hover:bg-white/70"
+                  "rounded-[10px] px-3 py-2 text-left text-[12px] font-medium",
+                  activeTab === id ? "cw-card-shadow bg-white font-semibold text-cw-text" : "text-cw-secondary hover:bg-white/70"
                 )}
               >
                 {label}
@@ -590,7 +590,7 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
                   <input
                     value={displayName}
                     onChange={(event) => setDisplayName(event.target.value)}
-                    className="w-full rounded-lg border border-cw-border bg-white px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-accent"
+                    className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-white"
                   />
                 </label>
                 <label className="flex w-full flex-col gap-1.5">
@@ -598,7 +598,7 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
                   <input
                     value={handle}
                     onChange={(event) => setHandle(event.target.value)}
-                    className="w-full rounded-lg border border-cw-border bg-white px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-accent"
+                    className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-white"
                   />
                 </label>
               </>
@@ -611,7 +611,7 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
                   <input
                     value={workspaceName}
                     onChange={(event) => setWorkspaceName(event.target.value)}
-                    className="w-full rounded-lg border border-cw-border bg-white px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-accent"
+                    className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-white"
                   />
                 </label>
                 <p className="text-[12px] leading-[1.4] text-cw-secondary">
@@ -630,7 +630,7 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
                       <span className="text-[13px] font-semibold text-cw-text">Telegram notifications and replies</span>
                       <input type="checkbox" checked={telegramEnabled}
                         onChange={(event) => setTelegramEnabled(event.target.checked)}
-                        className="size-4 accent-[#f2a000]" />
+                        className="size-4 accent-cw-accent" />
                     </label>
                     <p className="text-xs leading-relaxed text-cw-secondary">
                       Connect your own bot from @BotFather. Start a chat with your bot, then enter its token
@@ -644,13 +644,13 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
                           <input type="password" autoComplete="new-password" spellCheck={false}
                             value={telegramToken} onChange={(event) => setTelegramToken(event.target.value)}
                             placeholder={telegram.enabled ? "Leave blank to keep saved token" : "123456:your-bot-token"}
-                            className="w-full rounded-lg border border-cw-border px-3 py-2 text-[13px] font-normal text-cw-text" />
+                            className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2 text-[13px] font-normal text-cw-text" />
                         </label>
                         <label className="flex flex-col gap-1.5 text-xs font-semibold text-cw-secondary">
                           Chat ID
                           <input value={telegramChatId} onChange={(event) => setTelegramChatId(event.target.value)}
                             autoComplete="off" spellCheck={false} placeholder="123456789"
-                            className="w-full rounded-lg border border-cw-border px-3 py-2 text-[13px] font-normal text-cw-text" />
+                            className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2 text-[13px] font-normal text-cw-text" />
                         </label>
                       </>
                     )}
@@ -663,7 +663,7 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
                     when running from the terminal. Restart the worker after changing them.
                   </p>
                 )}
-                <label className="flex items-center justify-between gap-3 rounded-lg border border-cw-border px-3 py-3">
+                <label className="flex items-center justify-between gap-3 rounded-[12px] bg-cw-fill px-3 py-3">
                   <span>
                     <span className="block text-[13px] font-semibold text-cw-text">Mention notifications</span>
                     <span className="block text-[11px] text-cw-placeholder">When someone tags you in task chat</span>
@@ -672,7 +672,7 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
                     type="checkbox"
                     checked={mentionAlerts}
                     onChange={(event) => setMentionAlerts(event.target.checked)}
-                    className="size-4 accent-[#f2a000]"
+                    className="size-4 accent-cw-accent"
                   />
                 </label>
               </>
@@ -681,11 +681,11 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
         </div>
 
         <div className="flex items-center justify-end gap-2 border-t border-cw-border px-5 py-4">
-          {error && <p className="mr-auto text-[12px] font-medium text-[#b25959]">{error}</p>}
+          {error && <p className="mr-auto text-[12px] font-medium text-cw-danger">{error}</p>}
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-cw-border bg-white px-4 py-2.5 text-[13px] font-bold text-cw-text hover:bg-[#faf9f7]"
+            className="whitespace-nowrap rounded-full bg-cw-fill px-4 py-2.5 text-[13px] font-semibold text-cw-text hover:bg-cw-fill-strong"
           >
             Cancel
           </button>
@@ -693,7 +693,7 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
             type="button"
             disabled={busy || displayName.trim().length === 0}
             onClick={() => void save()}
-            className="rounded-md bg-cw-accent px-4 py-2.5 text-[13px] font-bold text-white hover:bg-[#d99c1c] disabled:opacity-50"
+            className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:opacity-50"
           >
             {busy ? "Saving…" : "Save changes"}
           </button>
@@ -748,16 +748,18 @@ function WelcomeModal({ onDone }: { onDone: () => void }) {
       aria-labelledby="welcome-title"
     >
       <form
-        className="cw-modal-shadow flex w-[440px] max-w-[calc(100vw-32px)] flex-col gap-4 rounded-xl border border-cw-border bg-white p-6"
+        className="cw-modal-shadow flex w-[440px] max-w-[calc(100vw-32px)] flex-col gap-4 rounded-[22px] bg-white p-6"
         onSubmit={(event) => {
           event.preventDefault()
           void submit()
         }}
       >
         <div className="flex items-center gap-3">
-          <span className="text-[34px] font-black leading-none text-[#f2a000]">CS</span>
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-cw-accent text-[15px] font-bold tracking-tight text-white">
+            CS
+          </span>
           <div>
-            <h2 id="welcome-title" className="text-lg font-bold text-cw-text">
+            <h2 id="welcome-title" className="text-[17px] font-semibold tracking-[-0.01em] text-cw-text">
               Welcome to Creative Space
             </h2>
             <p className="text-[12px] text-cw-secondary">A board where you and two coding agents work on a project.</p>
@@ -794,11 +796,11 @@ function WelcomeModal({ onDone }: { onDone: () => void }) {
         <p className="text-[11px] leading-[1.4] text-cw-placeholder">
           No account, no e-mail: this and everything else stays in data/board.db on this computer.
         </p>
-        {error && <p className="text-[12px] font-medium text-[#b25959]">{error}</p>}
+        {error && <p className="text-[12px] font-medium text-cw-danger">{error}</p>}
         <button
           type="submit"
           disabled={!canSave}
-          className="rounded-md bg-cw-accent px-4 py-2.5 text-[13px] font-bold text-white hover:bg-[#d99c1c] disabled:cursor-not-allowed disabled:opacity-50"
+          className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? "Saving…" : "Continue"}
         </button>
@@ -851,7 +853,7 @@ function SizeBadge({ size }: { size: CardSize | null }) {
   return (
     <span
       title={SIZE_TITLES[size]}
-      className="cw-mono inline-flex h-4 min-w-4 items-center justify-center rounded-[4px] bg-cw-bg px-1 text-[10px] font-semibold leading-none text-cw-secondary"
+      className="cw-mono inline-flex h-4 min-w-4 items-center justify-center rounded-[5px] bg-cw-fill px-1 text-[10px] font-semibold leading-none text-cw-secondary"
     >
       {size}
     </span>
@@ -874,19 +876,19 @@ function NeedsOwnerBadge({
   return (
     <span
       className={cn(
-        "inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#fdf1d6] font-semibold leading-none text-[#8a5a00]",
+        "inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#fdf3dc] font-semibold leading-none text-[#8a5a00]",
         large ? "h-[26px] px-3 text-[10px]" : "h-[22px] px-2 text-[9px]"
       )}
       title={`Waiting for the owner — ${NEEDS_OWNER_REASON_LABEL[needsOwner.reason]}: ${needsOwner.text}`}
     >
-      <span className="inline-block size-1.5 shrink-0 rounded-full bg-[#c48400]" />
+      <span className="inline-block size-1.5 shrink-0 rounded-full bg-cw-wait" />
       <span className="truncate">Needs owner</span>
       {onClear && (
         <button
           type="button"
           onClick={onClear}
           title="Not waiting any more — let the card go on"
-          className="shrink-0 text-[#b8893a] hover:text-[#8a5a00]"
+          className="shrink-0 text-[#c48400] hover:text-[#8a5a00]"
         >
           ×
         </button>
@@ -900,23 +902,32 @@ function NavItem({
   label,
   active = false,
   onClick,
+  value,
+  live = false,
 }: {
   icon: string
   label: string
   active?: boolean
   onClick?: () => void
+  /** A figure at the right edge — "3 live", "16.6 GB". */
+  value?: string
+  /** The value is about something running right now: it reads in green. */
+  live?: boolean
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        "flex h-10 w-full items-center gap-3 px-[18px] text-left text-xs text-cw-text",
-        active ? "border-l-[3px] border-[#f2a000] bg-[#fff8e9] font-semibold pl-[15px]" : "hover:bg-[#faf9f7]"
+        "mx-3 flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] text-cw-text",
+        active ? "cw-card-shadow bg-white font-semibold" : "hover:bg-cw-fill"
       )}
     >
       <Icon src={icon} size={16} />
-      <span className="truncate">{label}</span>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {value && (
+        <span className={cn("shrink-0 text-[12px]", live ? "font-medium text-[#1f9d4a]" : "text-cw-secondary")}>{value}</span>
+      )}
     </button>
   )
 }
@@ -969,7 +980,7 @@ function ArchiveNavSection({
         onClick={toggle}
         aria-expanded={open}
         className={cn(
-          "flex h-10 w-full items-center gap-3 px-[18px] text-left text-xs text-cw-text hover:bg-[#faf9f7]",
+          "mx-3 flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] text-cw-text hover:bg-cw-fill",
           active && "font-semibold"
         )}
       >
@@ -988,10 +999,8 @@ function ArchiveNavSection({
             type="button"
             onClick={() => onSelect(board.id)}
             className={cn(
-              "flex h-10 w-full items-center text-left text-xs text-cw-text",
-              active && board.id === activeBoardId
-                ? "border-l-[3px] border-[#f2a000] bg-[#fff8e9] pl-[30px]"
-                : "pl-[33px] hover:bg-[#faf9f7]"
+              "mx-3 flex h-8 items-center rounded-[10px] pl-9 text-left text-[12px] text-cw-text",
+              active && board.id === activeBoardId ? "cw-card-shadow bg-white font-semibold" : "hover:bg-cw-fill"
             )}
           >
             <span className="min-w-0 flex-1 truncate pr-3">{board.name} Archive</span>
@@ -999,15 +1008,15 @@ function ArchiveNavSection({
         ))}
       {open &&
         archivedBoards.map((board) => (
-          <div key={board.id} className="group flex h-10 w-full items-center gap-2 pl-[33px] pr-2 text-xs text-cw-text hover:bg-[#faf9f7]">
-            <span className="min-w-0 flex-1 truncate font-semibold" title={`${board.name} (archived board)`}>
+          <div key={board.id} className="group mx-3 flex h-8 items-center gap-2 rounded-[10px] pl-9 pr-1.5 text-[12px] text-cw-text hover:bg-cw-fill">
+            <span className="min-w-0 flex-1 truncate font-medium" title={`${board.name} (archived board)`}>
               {board.name}
             </span>
             <button
               type="button"
               disabled={restoringId === board.id}
               onClick={() => onRestore(board.id)}
-              className="shrink-0 rounded-md px-2 py-1 text-[11px] font-medium text-cw-text opacity-0 group-hover:opacity-100 hover:bg-[#eceae6] focus-visible:opacity-100 disabled:opacity-50"
+              className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium text-cw-text opacity-0 group-hover:opacity-100 hover:bg-cw-fill-strong focus-visible:opacity-100 disabled:opacity-50"
             >
               Unarchive
             </button>
@@ -1081,8 +1090,8 @@ function BoardMenu({
         aria-expanded={open}
         onClick={toggle}
         className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded-md text-cw-secondary hover:bg-[#eceae6] hover:text-cw-text",
-          open && "bg-[#eceae6]",
+          "flex size-6 shrink-0 items-center justify-center rounded-full text-cw-secondary hover:bg-cw-fill-strong hover:text-cw-text",
+          open && "bg-cw-fill-strong opacity-100",
           className
         )}
       >
@@ -1097,13 +1106,13 @@ function BoardMenu({
         <div
           role="menu"
           style={{ top: menuPos.top, left: menuPos.left }}
-          className="fixed z-50 w-[172px] overflow-hidden rounded-xl border border-cw-border bg-white p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
+          className="fixed z-50 w-[172px] overflow-hidden cw-menu-shadow rounded-[14px] bg-white p-1.5"
         >
           <button
             type="button"
             role="menuitem"
             onClick={() => pick(onEdit)}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-text hover:bg-[#fff8e9]"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-text hover:bg-cw-fill"
           >
             <Icon src="/icons/edit.svg" size={14} />
             Board details
@@ -1113,7 +1122,7 @@ function BoardMenu({
               type="button"
               role="menuitem"
               onClick={() => pick(onArchive)}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-text hover:bg-[#fff8e9]"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-text hover:bg-cw-fill"
             >
               <Icon src="/icons/archive.svg" size={14} />
               Archive
@@ -1123,7 +1132,7 @@ function BoardMenu({
             type="button"
             role="menuitem"
             onClick={() => pick(onDelete)}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-[#b25959] hover:bg-[#fbf3f3]"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-danger hover:bg-[#fdecec]"
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4 4.5l.7 8.2a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-8.2M6.5 7v4M9.5 7v4" />
@@ -1158,28 +1167,40 @@ function BoardNavItem({
   return (
     <div
       className={cn(
-        "relative flex h-10 w-full items-center",
-        active ? "border-l-[3px] border-[#f2a000] bg-[#fff8e9]" : "hover:bg-[#faf9f7]"
+        "group/board relative mx-3 flex h-9 items-center rounded-[10px]",
+        active ? "cw-card-shadow bg-white" : "hover:bg-cw-fill"
       )}
     >
       <button
         type="button"
         onClick={onSelect}
         className={cn(
-          "flex h-full min-w-0 flex-1 items-center gap-3 pr-1 text-left text-xs text-cw-text",
-          active ? "pl-[15px] font-semibold" : "pl-[18px]"
+          "flex h-full min-w-0 flex-1 items-center gap-2.5 pl-2 pr-1 text-left text-[13px] text-cw-text",
+          active && "font-semibold"
         )}
       >
-        {isRunning ? (
-          <span role="status" aria-label="Agent working" className="flex size-4 shrink-0 items-center justify-center" title="Agent working">
-            <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-cw-secondary/25 border-t-cw-secondary motion-reduce:animate-none" />
+        <span
+          className={cn(
+            "flex size-6 shrink-0 items-center justify-center rounded-[7px]",
+            active ? "bg-cw-fill" : "bg-white/70 ring-1 ring-cw-border"
+          )}
+        >
+          <Icon src={board.icon} size={14} />
+        </span>
+        <span className="min-w-0 flex-1 truncate">{board.name}</span>
+        {isRunning && (
+          <span role="status" aria-label="Agent working" title="Agent working" className="mr-1 flex size-4 shrink-0 items-center justify-center">
+            <span aria-hidden="true" className="cw-dot-live cw-pulse size-2 rounded-full motion-reduce:animate-none" />
           </span>
-        ) : (
-          <Icon src={board.icon} size={16} />
         )}
-        <span className="truncate">{board.name}</span>
       </button>
-      <BoardMenu board={board} onEdit={onEdit} onArchive={onArchive} onDelete={onDelete} className="mr-2" />
+      <BoardMenu
+        board={board}
+        onEdit={onEdit}
+        onArchive={onArchive}
+        onDelete={onDelete}
+        className="mr-1 opacity-0 group-hover/board:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100"
+      />
     </div>
   )
 }
@@ -1202,12 +1223,12 @@ function FormSection({
   children: ReactNode
 }) {
   return (
-    <div className="flex w-full shrink-0 flex-col rounded-lg border border-cw-border">
+    <div className="flex w-full shrink-0 flex-col rounded-[12px] bg-cw-fill">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-[#faf9f7]"
+        className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left hover:bg-cw-fill-strong/60"
       >
         <span className="shrink-0 text-[13px] font-semibold text-cw-text">{title}</span>
         <span className="min-w-0 flex-1 truncate text-[12px] text-cw-placeholder" title={open ? undefined : summary}>
@@ -1447,17 +1468,17 @@ function BoardEditModal({
       onClick={onClose}
     >
       <div
-        className="cw-modal-shadow flex max-h-[calc(100dvh-64px)] w-[480px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-xl border border-cw-border bg-white"
+        className="cw-modal-shadow flex max-h-[calc(100dvh-64px)] w-[480px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-white"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-cw-border py-4 pl-5 pr-4">
-          <h2 id="board-edit-title" className="text-lg font-bold text-cw-text">
+          <h2 id="board-edit-title" className="text-[17px] font-semibold tracking-[-0.01em] text-cw-text">
             {creating ? "New board" : "Board details"}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex size-7 items-center justify-center rounded-md border border-cw-border bg-cw-bg text-base font-bold text-cw-secondary hover:bg-[#eceae6]"
+            className="flex size-7 items-center justify-center rounded-full bg-cw-fill text-base font-semibold text-cw-secondary hover:bg-cw-fill-strong"
             aria-label="Close"
           >
             ×
@@ -1511,8 +1532,8 @@ function BoardEditModal({
                   !folderStatus && "text-cw-placeholder",
                   folderStatus?.tone === "muted" && "text-cw-placeholder",
                   folderStatus?.tone === "good" && "text-[#3f7d4e]",
-                  folderStatus?.tone === "warn" && "text-[#a06a00]",
-                  folderStatus?.tone === "bad" && "text-[#b25959]"
+                  folderStatus?.tone === "warn" && "text-[#8a5a00]",
+                  folderStatus?.tone === "bad" && "text-cw-danger"
                 )}
               >
                 {folderStatus?.text ??
@@ -1556,12 +1577,12 @@ function BoardEditModal({
             </div>
           )}
           {offerStarter && (
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-cw-border bg-cw-warm/40 px-3 py-2.5">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-[12px] bg-cw-fill px-3 py-2.5">
               <input
                 type="checkbox"
                 checked={starterCard}
                 onChange={(event) => setStarterCard(event.target.checked)}
-                className="mt-0.5 size-4 accent-[#f2a000]"
+                className="mt-0.5 size-4 accent-cw-accent"
               />
               <span className="min-w-0">
                 <span className="block text-[13px] text-cw-text">Let the Coder describe the project first</span>
@@ -1620,7 +1641,7 @@ function BoardEditModal({
                 checked={!architectEnabled}
                 disabled={!architectId}
                 onChange={(event) => setArchitectEnabled(!event.target.checked)}
-                className="mt-0.5 size-4 accent-[#f2a000]"
+                className="mt-0.5 size-4 accent-cw-accent"
               />
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] text-cw-text">Architect: off</span>
@@ -1636,7 +1657,7 @@ function BoardEditModal({
                 type="checkbox"
                 checked={oneCardAtATime}
                 onChange={(event) => setOneCardAtATime(event.target.checked)}
-                className="mt-0.5 size-4 accent-[#f2a000]"
+                className="mt-0.5 size-4 accent-cw-accent"
               />
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] text-cw-text">One card at a time</span>
@@ -1673,7 +1694,7 @@ function BoardEditModal({
                   type="checkbox"
                   checked={autopilot}
                   onChange={(event) => setAutopilot(event.target.checked)}
-                  className="mt-0.5 size-4 accent-[#f2a000]"
+                  className="mt-0.5 size-4 accent-cw-accent"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] text-cw-text">Autopilot</span>
@@ -1691,7 +1712,7 @@ function BoardEditModal({
                   type="checkbox"
                   checked={parallelWork}
                   onChange={(event) => setParallelWork(event.target.checked)}
-                  className="mt-0.5 size-4 accent-[#f2a000]"
+                  className="mt-0.5 size-4 accent-cw-accent"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] text-cw-text">Parallel work</span>
@@ -1762,7 +1783,7 @@ function BoardEditModal({
                 type="checkbox"
                 checked={notificationsEnabled}
                 onChange={(event) => setNotificationsEnabled(event.target.checked)}
-                className="mt-0.5 size-4 accent-[#f2a000]"
+                className="mt-0.5 size-4 accent-cw-accent"
               />
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] text-cw-text">Notify me</span>
@@ -1780,7 +1801,7 @@ function BoardEditModal({
                   type="checkbox"
                   checked={notificationsDetailed}
                   onChange={(event) => setNotificationsDetailed(event.target.checked)}
-                  className="mt-0.5 size-4 accent-[#f2a000]"
+                  className="mt-0.5 size-4 accent-cw-accent"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] text-cw-text">Detailed notifications</span>
@@ -1801,7 +1822,7 @@ function BoardEditModal({
           >
             <div className="flex w-full flex-col gap-1.5">
               <span className="text-xs font-semibold text-cw-secondary">Agents on this board</span>
-              <div className="flex flex-col gap-2 rounded-lg border border-cw-border bg-white px-3 py-2.5">
+              <div className="flex flex-col gap-2 rounded-[12px] bg-white px-3 py-2.5 ring-1 ring-cw-border">
                 {agents.map((agent) => {
                   const pinned = agent.id === architectId
                   const on = memberIds.includes(agent.id)
@@ -1818,7 +1839,7 @@ function BoardEditModal({
                         checked={on}
                         disabled={pinned}
                         onChange={() => toggleMember(agent.id)}
-                        className="size-4 accent-[#f2a000]"
+                        className="size-4 accent-cw-accent"
                       />
                       <Avatar initials={agent.initials} tone={agent.tone} size={22} />
                       <span className="min-w-0 flex-1">
@@ -1851,13 +1872,13 @@ function BoardEditModal({
         <div className="flex shrink-0 items-center justify-end gap-2 border-t border-cw-border px-5 py-4">
           {/* The save error lives here, not under the form — it would sit out of sight below the scroll. */}
           <div className="mr-auto flex min-w-0 flex-col gap-0.5">
-            {error && <p className="text-[12px] font-medium text-[#b25959]">{error}</p>}
-            {blockedReason && <p className="text-[12px] font-medium text-[#a06a00]">{blockedReason}</p>}
+            {error && <p className="text-[12px] font-medium text-cw-danger">{error}</p>}
+            {blockedReason && <p className="text-[12px] font-medium text-[#8a5a00]">{blockedReason}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-cw-border bg-white px-4 py-2.5 text-[13px] font-bold text-cw-text hover:bg-[#faf9f7]"
+            className="whitespace-nowrap rounded-full bg-cw-fill px-4 py-2.5 text-[13px] font-semibold text-cw-text hover:bg-cw-fill-strong"
           >
             Cancel
           </button>
@@ -1866,7 +1887,7 @@ function BoardEditModal({
             disabled={!canSave}
             title={blockedReason ?? undefined}
             onClick={() => void submit()}
-            className="rounded-md bg-cw-accent px-4 py-2.5 text-[13px] font-bold text-white hover:bg-[#d99c1c] disabled:cursor-not-allowed disabled:opacity-50"
+            className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? (creating ? "Creating…" : "Saving…") : creating ? "Create board" : "Save changes"}
           </button>
@@ -1907,21 +1928,21 @@ function ConfirmDialog({
       onClick={onCancel}
     >
       <div
-        className="cw-modal-shadow flex w-[420px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-xl border border-cw-border bg-white"
+        className="cw-modal-shadow flex w-[420px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-white"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex flex-col gap-2 p-5">
-          <h2 id="confirm-title" className="text-lg font-bold text-cw-text">
+          <h2 id="confirm-title" className="text-[17px] font-semibold tracking-[-0.01em] text-cw-text">
             {title}
           </h2>
           <p className="text-[13px] leading-[1.45] text-cw-secondary">{text}</p>
-          {error && <p className="text-[12px] font-medium text-[#b25959]">{error}</p>}
+          {error && <p className="text-[12px] font-medium text-cw-danger">{error}</p>}
         </div>
         <div className="flex items-center justify-end gap-2 border-t border-cw-border px-5 py-4">
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-md border border-cw-border bg-white px-4 py-2.5 text-[13px] font-bold text-cw-text hover:bg-[#faf9f7]"
+            className="whitespace-nowrap rounded-full bg-cw-fill px-4 py-2.5 text-[13px] font-semibold text-cw-text hover:bg-cw-fill-strong"
           >
             Cancel
           </button>
@@ -1930,7 +1951,7 @@ function ConfirmDialog({
               type="button"
               disabled={busy}
               onClick={alternative.onClick}
-              className="rounded-md bg-cw-accent px-4 py-2.5 text-[13px] font-bold text-white hover:bg-[#d99c1c] disabled:cursor-not-allowed disabled:opacity-50"
+              className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {alternative.label}
             </button>
@@ -1941,8 +1962,8 @@ function ConfirmDialog({
             disabled={busy}
             onClick={onConfirm}
             className={cn(
-              "rounded-md px-4 py-2.5 text-[13px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50",
-              tone === "danger" ? "bg-[#b25959] hover:bg-[#9d4b4b]" : "bg-cw-accent hover:bg-[#d99c1c]"
+              "whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50",
+              tone === "danger" ? "bg-cw-danger hover:bg-[#cc3d42]" : "bg-cw-accent hover:bg-[#2a2f36]"
             )}
           >
             {busy ? "Working…" : confirmLabel}
@@ -1969,13 +1990,13 @@ function TaskCardContent({
   return (
     <div
       className={cn(
-        "cw-card-shadow flex w-full flex-col gap-[9px] rounded-[10px] border-2 p-[14px] text-left",
-        card.selected ? "border-[#ed9e1c] bg-cw-active-card" : "border-cw-border bg-white",
-        dragging && "shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+        "cw-card-shadow flex w-full flex-col gap-[9px] rounded-[14px] bg-white p-[14px] text-left",
+        card.selected && "ring-[1.5px] ring-cw-accent/80",
+        dragging && "shadow-[0_16px_40px_rgba(16,24,40,0.18)]"
       )}
     >
       <div className="flex w-full flex-col gap-[3px]">
-        <h3 className="w-full text-sm font-semibold text-cw-text">{card.title}</h3>
+        <h3 className="w-full text-[14px] font-semibold leading-[1.3] text-cw-text">{card.title}</h3>
         {(card.ref || card.size || card.worktree) && (
           <div className="flex min-w-0 items-center gap-1.5">
             {card.ref && <span className="cw-mono text-[11px] font-medium text-cw-placeholder">{card.ref}</span>}
@@ -1992,7 +2013,7 @@ function TaskCardContent({
         )}
       </div>
       {card.description && (
-        <p className="cw-line-clamp-2 w-full text-xs leading-[1.3] text-[#6e6e69]">{stripImages(card.description)}</p>
+        <p className="cw-line-clamp-2 w-full text-[12px] leading-[1.4] text-cw-secondary">{stripImages(card.description)}</p>
       )}
       {card.queueHeld && !card.needsOwner && (
         <span className="text-[11px] leading-none text-cw-placeholder">Waiting for the current card</span>
@@ -2008,7 +2029,7 @@ function TaskCardContent({
             card.agentStatus?.status === "running" &&
             byId.get(card.agentStatus.agentId)?.agentRole === "coder" && (
             <span
-              className="inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-full bg-[#e3eefb] px-2 text-[9px] font-semibold leading-none text-[#2c5a94]"
+              className="inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-full bg-[#e8f0fe] px-2 text-[9px] font-semibold leading-none text-[#2457c5]"
               title={`Running in its own worktree on ${card.worktree.branch}, alongside other coders`}
             >
               In parallel
@@ -2016,7 +2037,7 @@ function TaskCardContent({
           )}
           {card.waitingFor.length > 0 && !card.agentStatus && !card.needsOwner && (
             <span
-              className="inline-flex h-[22px] min-w-0 items-center gap-1 whitespace-nowrap rounded-full bg-cw-bg px-2 text-[9px] font-semibold leading-none text-cw-secondary"
+              className="inline-flex h-[22px] min-w-0 items-center gap-1 whitespace-nowrap rounded-full bg-cw-fill px-2 text-[9px] font-semibold leading-none text-cw-secondary"
               title={`Waits for: ${card.waitingFor.join(", ")}`}
             >
               <span className="truncate">after “{card.waitingFor[0]}”{card.waitingFor.length > 1 ? ` +${card.waitingFor.length - 1}` : ""}</span>
@@ -2027,19 +2048,19 @@ function TaskCardContent({
           {hasStats && (
             <>
               {showComments && (
-                <span className="flex h-[22px] items-center gap-[3px] text-[11px] font-medium leading-none text-[#666]">
+                <span className="flex h-[22px] items-center gap-[3px] text-[11px] font-medium leading-none text-cw-secondary">
                   <Icon src="/icons/comment.svg" size={13} />
                   {card.commentCount}
                 </span>
               )}
-              {showComments && showAttachments && <span className="h-3 w-px bg-[#d1d1d1]" />}
+              {showComments && showAttachments && <span className="h-3 w-px bg-cw-border" />}
               {showAttachments && (
-                <span className="flex h-[22px] items-center gap-[3px] text-[11px] font-medium leading-none text-[#666]">
+                <span className="flex h-[22px] items-center gap-[3px] text-[11px] font-medium leading-none text-cw-secondary">
                   <Icon src="/icons/paperclip.svg" size={13} />
                   {card.attachments}
                 </span>
               )}
-              {card.assignees.length > 0 && <span className="h-3 w-px bg-[#d1d1d1]" />}
+              {card.assignees.length > 0 && <span className="h-3 w-px bg-cw-border" />}
             </>
           )}
           <div className="flex items-center">
@@ -2071,7 +2092,7 @@ function StaticTaskCard({
     <button
       type="button"
       onClick={() => onSelect(card.id)}
-      className="w-full cursor-grab touch-none text-left active:cursor-grabbing hover:shadow-[0_4px_14px_rgba(0,0,0,0.08)]"
+      className="w-full cursor-grab touch-none rounded-[14px] text-left active:cursor-grabbing hover:shadow-[0_8px_24px_rgba(16,24,40,0.1)]"
     >
       <TaskCardContent card={card} byId={byId} />
     </button>
@@ -2100,8 +2121,8 @@ function SortableTaskCard({
       {...listeners}
       onClick={() => onSelect(card.id)}
       className={cn(
-        "w-full cursor-grab touch-none text-left active:cursor-grabbing",
-        "hover:shadow-[0_4px_14px_rgba(0,0,0,0.08)]",
+        "w-full cursor-grab touch-none rounded-[14px] text-left active:cursor-grabbing",
+        "hover:shadow-[0_8px_24px_rgba(16,24,40,0.1)]",
         isDragging && "z-10 opacity-40"
       )}
     >
@@ -2151,13 +2172,12 @@ function useBackgroundClick(onBackgroundClick: () => void) {
 }
 
 function columnClass(columnIndex: number) {
+  void columnIndex
   return cn(
     "relative flex min-h-0 min-w-0 flex-col",
     // Fixed width, never stretched: a list is the same size whether or not the
-    // task panel is open.
-    "w-[300px] shrink-0",
-    columnIndex > 0 && "border-l border-[#d9d9d7] pl-4",
-    "pr-4"
+    // task panel is open. A list is a frosted panel on the window, its cards inside it.
+    "cw-glass-soft w-[312px] shrink-0 rounded-[20px] p-2.5"
   )
 }
 
@@ -2245,7 +2265,7 @@ function ColumnHeader({
       ref={rootRef}
       {...(handleProps && !editing ? { ...handleProps, "data-column-handle": "" } : {})}
       className={cn(
-        "group/col mb-2.5 shrink-0 select-none",
+        "group/col mb-2 shrink-0 select-none px-1.5 pt-1.5",
         handleProps && !editing && "cursor-grab touch-none active:cursor-grabbing"
       )}
     >
@@ -2265,13 +2285,13 @@ function ColumnHeader({
                 setEditing(false)
               }
             }}
-            className="-ml-1 min-w-0 flex-1 rounded-md border border-cw-accent bg-white px-1 text-lg font-bold text-cw-text outline-none"
+            className="-ml-1 min-w-0 flex-1 rounded-[8px] bg-white px-1 text-[15px] font-semibold text-cw-text outline-none ring-1 ring-cw-border"
           />
         ) : (
-          <h2 className="min-w-0 flex-1 truncate text-lg font-bold text-cw-text">{column.title}</h2>
+          <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold text-cw-text">{column.title}</h2>
         )}
         <div className="flex shrink-0 items-center gap-1">
-          <span className="text-xs text-cw-placeholder">{column.cards.length}</span>
+          <span className="cw-mono min-w-5 rounded-full bg-cw-fill px-1.5 py-[1px] text-center text-[11px] font-medium text-cw-secondary">{column.cards.length}</span>
           {!editing && (
             <button
               ref={triggerRef}
@@ -2281,8 +2301,8 @@ function ColumnHeader({
               aria-expanded={open}
               onClick={toggle}
               className={cn(
-                "flex size-6 items-center justify-center rounded-md text-cw-secondary transition-colors hover:bg-[#eceae6] hover:text-cw-text",
-                open && "bg-[#eceae6]"
+                "flex size-6 items-center justify-center rounded-full text-cw-secondary transition-colors hover:bg-cw-fill-strong hover:text-cw-text",
+                open && "bg-cw-fill-strong"
               )}
             >
               <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
@@ -2294,19 +2314,19 @@ function ColumnHeader({
           )}
         </div>
       </div>
-      {error && <p className="mt-1 text-[11px] font-medium text-[#b25959]">{error}</p>}
+      {error && <p className="mt-1 text-[11px] font-medium text-cw-danger">{error}</p>}
 
       {menuPos && (
         <div
           role="menu"
           style={{ top: menuPos.top, left: menuPos.left }}
-          className="fixed z-50 w-[172px] overflow-hidden rounded-xl border border-cw-border bg-white p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
+          className="fixed z-50 w-[172px] overflow-hidden cw-menu-shadow rounded-[14px] bg-white p-1.5"
         >
           <button
             type="button"
             role="menuitem"
             onClick={startRename}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-text hover:bg-[#fff8e9]"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-text hover:bg-cw-fill"
           >
             <Icon src="/icons/edit.svg" size={14} />
             Rename
@@ -2319,7 +2339,7 @@ function ColumnHeader({
                 setMenuPos(null)
                 onArchiveAll()
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-text hover:bg-[#fff8e9]"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-text hover:bg-cw-fill"
             >
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M2 3.5h12v3H2zM3 6.5v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-6M6.5 9.5h3" />
@@ -2331,7 +2351,7 @@ function ColumnHeader({
             type="button"
             role="menuitem"
             onClick={() => void remove()}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-[#b25959] hover:bg-[#fbf3f3]"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-cw-danger hover:bg-[#fdecec]"
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4 4.5l.7 8.2a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-8.2M6.5 7v4M9.5 7v4" />
@@ -2368,10 +2388,10 @@ function AddListSlot({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
   }
 
   return (
-    <div className="flex w-[300px] shrink-0 flex-col border-x border-[#d9d9d7] px-4">
+    <div className="flex w-[312px] shrink-0 flex-col">
       {editing ? (
         <form
-          className="flex w-[240px] flex-col gap-2 rounded-[10px] border border-cw-border bg-white p-2"
+          className="cw-card-shadow flex w-full flex-col gap-2 rounded-[20px] bg-white p-2.5"
           onSubmit={(event) => {
             event.preventDefault()
             void submit()
@@ -2389,14 +2409,14 @@ function AddListSlot({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
               }
             }}
             placeholder="Enter list name…"
-            className="w-full rounded-md border border-cw-accent bg-white px-2.5 py-2 text-[13px] font-semibold text-cw-text placeholder:font-normal placeholder:text-cw-placeholder outline-none"
+            className="w-full rounded-[10px] bg-cw-fill px-2.5 py-2 text-[13px] font-semibold text-cw-text placeholder:font-normal placeholder:text-cw-placeholder outline-none focus:bg-white focus:ring-1 focus:ring-cw-border"
           />
-          {error && <p className="text-[11px] font-medium text-[#b25959]">{error}</p>}
+          {error && <p className="text-[11px] font-medium text-cw-danger">{error}</p>}
           <div className="flex items-center gap-2">
             <button
               type="submit"
               disabled={!title.trim() || busy}
-              className="rounded-md bg-cw-accent px-3 py-1.5 text-[12px] font-bold text-white hover:bg-[#d99c1c] disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-full bg-cw-accent px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#2a2f36] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Add list
             </button>
@@ -2406,7 +2426,7 @@ function AddListSlot({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
                 setEditing(false)
                 setTitle("")
               }}
-              className="flex size-7 items-center justify-center rounded-md text-base font-bold text-cw-secondary hover:bg-[#eceae6]"
+              className="flex size-7 items-center justify-center rounded-full text-base font-semibold text-cw-secondary hover:bg-cw-fill-strong"
               aria-label="Cancel"
             >
               ×
@@ -2417,7 +2437,7 @@ function AddListSlot({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="flex h-10 w-[240px] items-center gap-2 rounded-[10px] bg-[#e9e8e4] px-3.5 text-[13px] font-semibold text-cw-text hover:bg-[#e1dfda]"
+          className="flex h-11 w-full items-center gap-2 rounded-[20px] border border-dashed border-cw-text/15 px-4 text-[13px] font-medium text-cw-secondary hover:bg-white/40 hover:text-cw-text"
         >
           <Icon src="/icons/plus.svg" size={12} />
           Add another list
@@ -2432,7 +2452,7 @@ function AddCardButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-1.5 pl-[5px] text-xs font-semibold text-cw-text hover:text-cw-accent-strong"
+      className="mt-0.5 flex h-9 items-center gap-2 rounded-[12px] px-3 text-[12px] font-medium text-cw-secondary hover:bg-white/60 hover:text-cw-text"
     >
       <Icon src="/icons/plus.svg" size={12} />
       Add a card
@@ -2464,13 +2484,12 @@ function StaticKanbanColumn({
         onDelete={() => onDeleteColumn(column.id)}
         onArchiveAll={() => onArchiveColumn(column)}
       />
-      <div {...background} className="cw-scrollbar flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto rounded-lg pb-16">
+      <div {...background} className="cw-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-[14px] pb-2">
         {column.cards.map((card) => (
           <StaticTaskCard key={card.id} card={card} byId={byId} onSelect={onSelectCard} />
         ))}
         {column.role !== "done" && <AddCardButton onClick={() => onAddCard(column.id)} />}
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-cw-bg" />
     </div>
   )
 }
@@ -2504,7 +2523,7 @@ function SortableKanbanColumn({
       ref={setColumnRef}
       {...gutter}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn(columnClass(columnIndex), "bg-cw-bg", isDragging && "z-20 opacity-60")}
+      className={cn(columnClass(columnIndex), isDragging && "z-20 opacity-60")}
     >
       <ColumnHeader
         column={column}
@@ -2517,8 +2536,8 @@ function SortableKanbanColumn({
         ref={setNodeRef}
         {...background}
         className={cn(
-          "cw-scrollbar flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto rounded-lg pb-16 transition-colors",
-          isOver && "bg-[#f3f1ec]/60"
+          "cw-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-[14px] pb-2 transition-colors",
+          isOver && "bg-white/40"
         )}
       >
         <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
@@ -2528,7 +2547,6 @@ function SortableKanbanColumn({
         </SortableContext>
         {column.role !== "done" && <AddCardButton onClick={() => onAddCard(column.id)} />}
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-cw-bg" />
     </div>
   )
 }
@@ -2596,7 +2614,7 @@ function AssigneePicker({
           "flex flex-wrap items-center gap-1.5",
           bare
             ? "py-0.5"
-            : cn("rounded-lg border border-cw-border bg-white", small ? "px-2 py-1.5" : "px-3 py-2.5")
+            : cn("rounded-[10px] bg-cw-fill", small ? "px-2 py-1.5" : "px-3 py-2.5")
         )}
       >
         {selected.map((member) => (
@@ -2604,7 +2622,7 @@ function AssigneePicker({
             key={member.id}
             title={member.name}
             className={cn(
-              "flex items-center gap-1.5 rounded-full border border-cw-accent bg-cw-warm py-0.5 pl-0.5 font-semibold text-cw-text",
+              "flex items-center gap-1.5 rounded-full bg-white py-0.5 pl-0.5 font-semibold text-cw-text ring-1 ring-cw-border",
               small ? "pr-1.5 text-[10px]" : "pr-1.5 text-[11px]"
             )}
           >
@@ -2616,7 +2634,7 @@ function AssigneePicker({
               onClick={() => removeAt(member.id)}
               aria-label={`Remove ${member.name}`}
               title={`Remove ${member.name}`}
-              className="flex size-4 items-center justify-center rounded-full text-cw-secondary hover:bg-white hover:text-[#b25959] disabled:opacity-50"
+              className="flex size-4 items-center justify-center rounded-full text-cw-secondary hover:bg-cw-fill hover:text-cw-danger disabled:opacity-50"
             >
               ×
             </button>
@@ -2661,7 +2679,7 @@ function AssigneePicker({
         />
       </div>
       {showList && (
-        <div className="absolute top-full left-0 z-30 mt-1 w-full overflow-hidden rounded-lg border border-cw-border bg-white shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+        <div className="absolute top-full left-0 z-30 mt-1 w-full overflow-hidden cw-menu-shadow rounded-[14px] bg-white">
           <ul className="max-h-40 overflow-y-auto py-1">
             {matches.map((member, index) => (
               <li key={member.id}>
@@ -2672,8 +2690,8 @@ function AssigneePicker({
                     add(member)
                   }}
                   className={cn(
-                    "flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#fff8e9]",
-                    index === highlight && "bg-[#fff8e9]"
+                    "flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-cw-fill",
+                    index === highlight && "bg-cw-fill"
                   )}
                 >
                   <Avatar initials={member.initials} tone={member.tone} size={22} />
@@ -2760,14 +2778,14 @@ function ChatParticipants({
           <Icon src="/icons/avatar.svg" size={18} />
         )}
         {overflow > 0 && (
-          <span className="-ml-1.5 inline-flex size-[22px] items-center justify-center rounded-full bg-cw-warm text-[9px] font-bold text-cw-secondary ring-2 ring-white">
+          <span className="-ml-1.5 inline-flex size-[22px] items-center justify-center rounded-full bg-cw-fill-strong text-[9px] font-bold text-cw-secondary ring-2 ring-white">
             +{overflow}
           </span>
         )}
       </button>
       <span className="text-[10px] text-cw-secondary">{Math.max(count, 1)} participants</span>
       {open && (
-        <div className="absolute top-full right-0 z-30 mt-2 w-[236px] rounded-lg border border-cw-border bg-white p-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+        <div className="absolute top-full right-0 z-30 mt-2 w-[236px] cw-menu-shadow rounded-[14px] bg-white p-2">
           <AssigneePicker
             size="sm"
             candidates={candidates}
@@ -2898,17 +2916,17 @@ function TaskModal({
       onClick={onClose}
     >
       <div
-        className="cw-modal-shadow flex max-h-[calc(100vh-32px)] w-[480px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-xl border border-cw-border bg-white"
+        className="cw-modal-shadow flex max-h-[calc(100vh-32px)] w-[480px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-white"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-cw-border py-4 pl-5 pr-4">
-          <h2 id="create-task-title" className="text-lg font-bold text-cw-text">
+          <h2 id="create-task-title" className="text-[17px] font-semibold tracking-[-0.01em] text-cw-text">
             {editing ? "Edit task" : "Create new task"}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex size-7 items-center justify-center rounded-md border border-cw-border bg-cw-bg text-base font-bold text-cw-secondary hover:bg-[#eceae6]"
+            className="flex size-7 items-center justify-center rounded-full bg-cw-fill text-base font-semibold text-cw-secondary hover:bg-cw-fill-strong"
             aria-label="Close"
           >
             ×
@@ -2923,17 +2941,17 @@ function TaskModal({
           }}
         >
           {!editing && (
-            <div className="flex gap-1">
+            <div className="flex gap-1 rounded-[13px] bg-cw-fill p-1">
               {(["task", "board"] as const).map((option) => (
                 <button
                   key={option}
                   type="button"
                   onClick={() => (option === "board" ? onCreateBoard() : undefined)}
                   className={cn(
-                    "flex flex-1 items-center justify-center rounded-lg border px-3 py-2.5 text-[13px]",
+                    "flex flex-1 items-center justify-center rounded-[10px] px-3 py-2 text-[13px]",
                     option === "task"
-                      ? "border-cw-accent bg-cw-warm font-bold text-cw-accent"
-                      : "border-cw-border bg-white font-semibold text-cw-secondary hover:bg-[#faf9f7]"
+                      ? "cw-card-shadow bg-white font-semibold text-cw-text"
+                      : "font-medium text-cw-secondary hover:text-cw-text"
                   )}
                 >
                   {option === "task" ? "Task" : "Board"}
@@ -3000,13 +3018,13 @@ function TaskModal({
                     placeholder="Type a name to assign…"
                   />
                 ) : (
-                  <div className="rounded-lg border border-cw-border bg-white px-3 py-2.5">
+                  <div className="rounded-[10px] bg-cw-fill px-3 py-2.5">
                     <span className="text-[13px] text-cw-placeholder">No members on this board</span>
                   </div>
                 )}
               </div>
 
-          {error && <p className="text-[12px] font-medium text-[#b25959]">{error}</p>}
+          {error && <p className="text-[12px] font-medium text-cw-danger">{error}</p>}
         </form>
 
         <div className="flex items-center justify-between gap-2 border-t border-cw-border px-5 py-4">
@@ -3015,12 +3033,12 @@ function TaskModal({
             disabled={!editing || busy}
             onClick={remove}
             className={cn(
-              "rounded-md border px-4 py-2.5 text-[13px] font-bold",
+              "whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-semibold",
               editing
                 ? confirmDelete
-                  ? "border-[#b25959] bg-[#b25959] text-white hover:bg-[#9d4b4b]"
-                  : "border-[#e3e0de] text-[#b25959] hover:bg-[#fbf3f3]"
-                : "border-[#e3e0de] text-[#b25959] opacity-50"
+                  ? "bg-cw-danger text-white hover:bg-[#cc3d42]"
+                  : "text-cw-danger hover:bg-[#fdecec]"
+                : "text-cw-danger opacity-40"
             )}
           >
             {confirmDelete ? "Confirm delete" : "Delete"}
@@ -3030,7 +3048,7 @@ function TaskModal({
               type="button"
               disabled={busy}
               onClick={() => void archive()}
-              className="mr-auto rounded-md border border-cw-border bg-white px-4 py-2.5 text-[13px] font-bold text-cw-secondary hover:bg-[#faf9f7]"
+              className="mr-auto rounded-full bg-cw-fill px-4 py-2.5 text-[13px] font-semibold text-cw-secondary hover:bg-cw-fill-strong"
             >
               Archive
             </button>
@@ -3039,7 +3057,7 @@ function TaskModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-cw-border bg-white px-4 py-2.5 text-[13px] font-bold text-cw-text hover:bg-[#faf9f7]"
+              className="whitespace-nowrap rounded-full bg-cw-fill px-4 py-2.5 text-[13px] font-semibold text-cw-text hover:bg-cw-fill-strong"
             >
               Cancel
             </button>
@@ -3047,7 +3065,7 @@ function TaskModal({
               type="button"
               disabled={!canSubmit || busy}
               onClick={() => void submit()}
-              className="rounded-md bg-cw-accent px-4 py-2.5 text-[13px] font-bold text-white hover:bg-[#d99c1c] disabled:cursor-not-allowed disabled:opacity-50"
+              className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy ? "Saving…" : editing ? "Save changes" : "Create task"}
             </button>
@@ -3062,12 +3080,12 @@ function TaskModal({
 // Agent runs block in the task panel
 
 const RUN_STATUS_STYLE: Record<Run["status"], { bg: string; text: string }> = {
-  queued: { bg: "#f6f6f5", text: "#706e69" },
-  running: { bg: "#fff3da", text: "#f2a000" },
-  done: { bg: "#ddf9e9", text: "#48c77c" },
-  failed: { bg: "#fbe9e9", text: "#b25959" },
-  cancelled: { bg: "#f6f6f5", text: "#a4a19a" },
-  timeout: { bg: "#fff3da", text: "#a06a00" },
+  queued: { bg: "rgba(16,24,40,0.05)", text: "#5f6670" },
+  running: { bg: "#e3f7e9", text: "#1f9d4a" },
+  done: { bg: "rgba(16,24,40,0.05)", text: "#15181c" },
+  failed: { bg: "#fdecec", text: "#c93a40" },
+  cancelled: { bg: "rgba(16,24,40,0.05)", text: "#98a0a8" },
+  timeout: { bg: "#fdf3dc", text: "#8a5a00" },
 }
 
 function triggerLabel(trigger: string): string {
@@ -3092,7 +3110,7 @@ function RunsBlock({ runs, byId, supervisions }: { runs: Run[]; byId: Map<string
         onClick={() => setOpen((value) => !value)}
         className="flex w-full items-center justify-between text-left"
       >
-        <span className="text-[13px] font-bold text-cw-text">Agent runs</span>
+        <span className="text-[13px] font-semibold text-cw-text">Agent runs</span>
         <span className="text-[10px] text-cw-secondary">
           {runs.length}
           {active > 0 ? ` · ${active} active` : ""}
@@ -3106,7 +3124,7 @@ function RunsBlock({ runs, byId, supervisions }: { runs: Run[]; byId: Map<string
             const agent = byId.get(run.agentId)
             const style = RUN_STATUS_STYLE[run.status]
             return (
-              <li key={run.id} className="rounded-md border border-cw-border px-2.5 py-2">
+              <li key={run.id} className="rounded-[12px] bg-cw-fill px-2.5 py-2">
                 <div className="flex items-center gap-1.5">
                   {agent && <Avatar initials={agent.initials} tone={agent.tone} size={18} title={agent.name} />}
                   <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-cw-text">
@@ -3129,7 +3147,7 @@ function RunsBlock({ runs, byId, supervisions }: { runs: Run[]; byId: Map<string
                 {run.log && (
                   <details className="mt-1">
                     <summary className="cursor-pointer text-[10px] font-semibold text-cw-secondary">Log</summary>
-                    <pre className="cw-mono mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-cw-bg p-2 text-[10px] leading-[1.35] text-cw-text">
+                    <pre className="cw-mono mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-[10px] bg-white p-2 text-[10px] leading-[1.45] text-cw-secondary ring-1 ring-cw-border">
                       {run.log}
                     </pre>
                   </details>
@@ -3172,14 +3190,14 @@ function ArchiveView({
   onDelete: (card: CardView) => void
 }) {
   return (
-    <div className="cw-hscroll flex min-w-0 flex-1 gap-0 overflow-x-auto overflow-y-hidden bg-cw-bg p-[18px]">
-      <div className={cn(columnClass(0), "border-r border-[#d9d9d7]")}>
-        <div className="mb-2.5 flex shrink-0 items-center justify-between gap-2">
-          <h2 className="min-w-0 flex-1 truncate text-lg font-bold text-cw-text">{boardName} Archive</h2>
-          <span className="shrink-0 whitespace-nowrap text-xs text-cw-placeholder">{cards.length}</span>
+    <div className="cw-hscroll flex min-w-0 flex-1 gap-0 overflow-x-auto overflow-y-hidden px-5 pb-5 pt-1">
+      <div className={columnClass(0)}>
+        <div className="mb-2 flex shrink-0 items-center justify-between gap-2 px-1.5 pt-1.5">
+          <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold text-cw-text">{boardName} Archive</h2>
+          <span className="cw-mono shrink-0 whitespace-nowrap rounded-full bg-cw-fill px-1.5 py-[1px] text-[11px] font-medium text-cw-secondary">{cards.length}</span>
         </div>
-        <div className="cw-scrollbar flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto rounded-lg pb-16">
-          {error && <p className="text-[11px] font-medium text-[#b25959]">{error}</p>}
+        <div className="cw-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-[14px] pb-2">
+          {error && <p className="text-[11px] font-medium text-cw-danger">{error}</p>}
           {loading ? (
             <p className="text-[12px] text-cw-placeholder">Loading…</p>
           ) : cards.length === 0 ? (
@@ -3190,16 +3208,16 @@ function ArchiveView({
                 <button
                   type="button"
                   onClick={() => onSelect(card.id)}
-                  className="w-full text-left hover:shadow-[0_4px_14px_rgba(0,0,0,0.08)]"
+                  className="w-full rounded-[14px] text-left hover:shadow-[0_8px_24px_rgba(16,24,40,0.1)]"
                 >
                   <TaskCardContent card={card} byId={byId} />
                 </button>
-                <div className="flex items-center gap-1.5 pl-[10px] text-xs font-semibold text-cw-text">
+                <div className="flex items-center gap-1.5 pl-[10px] text-[12px] font-medium text-cw-secondary">
                   <button
                     type="button"
                     disabled={busyId === card.id}
                     onClick={() => onRestore(card)}
-                    className="hover:text-cw-accent-strong disabled:opacity-50"
+                    className="hover:text-cw-text disabled:opacity-50"
                   >
                     {restoreLabel}
                   </button>
@@ -3208,7 +3226,7 @@ function ArchiveView({
                     type="button"
                     disabled={busyId === card.id}
                     onClick={() => onDelete(card)}
-                    className="hover:text-cw-accent-strong disabled:opacity-50"
+                    className="hover:text-cw-danger disabled:opacity-50"
                   >
                     Delete
                   </button>
@@ -3217,7 +3235,6 @@ function ArchiveView({
             ))
           )}
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-cw-bg" />
       </div>
     </div>
   )
@@ -3248,8 +3265,9 @@ function workerLine(worker: WorkerStatus | null, inUse: Set<string>): { tone: "g
   if (missing.length > 0) {
     return { tone: "warn", text: `Worker online · ${found.join(" · ") || "no CLI found"} · missing: ${missing.join(", ")} — install and log in, the worker re-checks every minute` }
   }
+  // The memory figure has a card of its own on the Agents page; here only its warning counts.
   if (memory.warn) return { tone: "warn", text: `Worker online · ${found.join(" · ") || "live"} · ${memory.text}` }
-  return { tone: "good", text: `Worker online · ${found.join(" · ") || "live"}${memory.text ? ` · ${memory.text}` : ""}` }
+  return { tone: "good", text: `Worker online · ${found.join(" · ") || "live"}` }
 }
 
 /** "memory 1.3 GB (7 processes)", and the restart hint once it grows past the threshold. */
@@ -3290,9 +3308,9 @@ function StopRunButton({ runId, requested, onStopped }: { runId: number; request
       disabled={busy || requested}
       onClick={() => void stop()}
       title={requested ? "Stopping…" : "Stop this run; the card stays where it is"}
-      className="absolute right-[3px] bottom-[3px] flex size-[22px] cursor-pointer items-center justify-center rounded-full border border-[#292826] bg-white disabled:cursor-default disabled:opacity-50"
+      className="absolute right-[7px] bottom-[7px] flex size-[26px] cursor-pointer items-center justify-center rounded-full bg-cw-danger disabled:cursor-default disabled:opacity-50"
     >
-      <span className="inline-block size-2 rounded-[1.5px] bg-[#292826]" />
+      <span className="inline-block size-2.5 rounded-[2px] bg-white" />
     </button>
   )
 }
@@ -3313,93 +3331,146 @@ function AgentsView({
   const boardsOf = (agent: Member) => boards.filter((b) => b.memberIds.includes(agent.id))
   const status = workerLine(worker, enginesInUse(agents))
   const coderIds = new Set(agents.filter((a) => a.agentRole === "coder").map((a) => a.id))
-  const codersRunning = boards
-    .flatMap((b) => b.columns.flatMap((c) => c.tasks))
-    .filter((t) => t.agentStatus?.status === "running" && coderIds.has(t.agentStatus.agentId)).length
+  const tasks = boards.flatMap((b) => b.columns.flatMap((c) => c.tasks))
+  const running = new Map<string, Task>()
+  for (const task of tasks) {
+    if (task.agentStatus?.status === "running" && !running.has(task.agentStatus.agentId)) running.set(task.agentStatus.agentId, task)
+  }
+  const codersRunning = [...running.keys()].filter((id) => coderIds.has(id)).length
+  const live = running.size
+  const memory = worker?.online ? worker.memory : null
+  const gb = (mb: number) => `${(mb / 1024).toFixed(mb >= 10240 ? 0 : 1)} GB`
   return (
-    <div className="cw-scrollbar flex min-w-0 flex-1 flex-col overflow-y-auto bg-cw-bg p-[18px]">
-      <div className="flex w-full max-w-[760px] flex-col gap-4">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-bold text-cw-text">Agents</h2>
-            <p className="mt-1 text-[12px] leading-[1.45] text-cw-secondary">
-              Each agent is a member with a role and its own engine, model, effort and instructions. Boards pick
-              which agents take part and which Architect sorts their Ready queue; coders take their cards one
-              after another — one coder at a time per repository, or up to a board’s “Max coders at once” with
-              Parallel work, each in its own card’s worktree.
+    <div className="cw-scrollbar flex min-w-0 flex-1 flex-col overflow-y-auto px-5 pb-5 pt-1">
+      <div className="flex w-full max-w-[820px] flex-col gap-4">
+        {/* The worker: how it is, and what it weighs — the window's own status card. */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="cw-card-shadow flex flex-col gap-2 rounded-[20px] bg-white p-5">
+            <span className="flex items-center gap-2 text-[13px] font-medium text-cw-secondary">
+              <span
+                className={cn(
+                  "size-2 rounded-full",
+                  status.tone === "good" && "cw-dot-live",
+                  status.tone === "warn" && "bg-cw-wait",
+                  status.tone === "bad" && "bg-cw-placeholder"
+                )}
+              />
+              Worker
+            </span>
+            <span className="text-[32px] font-semibold leading-none tracking-[-0.02em] text-cw-text">
+              {!worker?.online ? "offline" : worker.mode === "stub" ? "stub" : "online"}
+              {worker?.online && (
+                <span className="ml-1.5 text-[15px] font-medium text-cw-secondary">
+                  · {live} live
+                </span>
+              )}
+            </span>
+            <p className="text-[12px] leading-[1.45] text-cw-secondary">
+              {status.text}
+              {status.tone !== "bad" && ` · ${codersRunning === 1 ? "1 coder" : `${codersRunning} coders`} running now`}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onCreate}
-            className="shrink-0 rounded-md bg-cw-accent px-4 py-2 text-[13px] font-bold text-white hover:bg-[#d99c1c]"
-          >
-            + New agent
-          </button>
+          <div className="cw-card-shadow flex flex-col gap-2 rounded-[20px] bg-white p-5">
+            <span className="text-[13px] font-medium text-cw-secondary">Memory</span>
+            <span className="text-[32px] font-semibold leading-none tracking-[-0.02em] text-cw-text">
+              {memory ? gb(memory.totalMb) : "—"}
+              {memory && (
+                <span className="ml-1.5 text-[15px] font-medium text-cw-secondary">
+                  · {memory.processes} process{memory.processes === 1 ? "" : "es"}
+                </span>
+              )}
+            </span>
+            <p className="text-[12px] leading-[1.45] text-cw-secondary">
+              {memory
+                ? memory.totalMb >= WORKER_MEMORY_WARN_MB
+                  ? "More than a few agents need — quit and reopen Creative Space when no card is in work."
+                  : memory.leftovers > 0
+                    ? `${memory.leftovers} orphaned agent process${memory.leftovers === 1 ? "" : "es"} on this Mac holding ${gb(memory.leftoverMb)}.`
+                    : "The worker and everything it started, measured with each heartbeat."
+                : "Reported by the worker while it runs."}
+            </p>
+          </div>
         </div>
 
-        <p
-          className={cn(
-            "rounded-lg border px-3 py-2 text-[11px] leading-[1.45]",
-            status.tone === "good" && "border-[#cfe3d3] bg-[#f1f8f2] text-[#3f7d4e]",
-            status.tone === "warn" && "border-[#ecdcb3] bg-[#fdf7e8] text-[#a06a00]",
-            status.tone === "bad" && "border-cw-border bg-white text-cw-secondary"
-          )}
-        >
-          {status.text}
-          {status.tone !== "bad" && ` · ${codersRunning === 1 ? "1 coder" : `${codersRunning} coders`} running now`}
-        </p>
-
-        <div className="flex flex-col gap-2.5">
+        <div className="cw-card-shadow flex flex-col rounded-[20px] bg-white">
+          <div className="flex items-center justify-between gap-4 px-5 pt-4 pb-3">
+            <h2 className="flex items-center gap-2 text-[15px] font-semibold text-cw-text">
+              Agents
+              {live > 0 && <span className="text-[13px] font-medium text-[#1f9d4a]">{live} running</span>}
+            </h2>
+            <button
+              type="button"
+              onClick={onCreate}
+              className="flex size-7 items-center justify-center rounded-full text-lg leading-none text-cw-secondary hover:bg-cw-fill hover:text-cw-text"
+              aria-label="New agent"
+              title="New agent"
+            >
+              +
+            </button>
+          </div>
           {agents.length === 0 && (
-            <p className="rounded-[10px] border-2 border-dashed border-cw-border p-5 text-center text-[12px] text-cw-placeholder">
+            <p className="px-5 pb-5 text-[13px] text-cw-placeholder">
               No agents yet. Create an Architect and at least one Coder, then add them to a board.
             </p>
           )}
-          {agents.map((agent) => {
-            const on = boardsOf(agent)
-            return (
-              <button
-                key={agent.id}
-                type="button"
-                onClick={() => onEdit(agent)}
-                className="cw-card-shadow flex w-full items-center gap-3.5 rounded-[10px] border-2 border-cw-border bg-white p-[14px] text-left hover:shadow-[0_4px_14px_rgba(0,0,0,0.08)]"
-              >
-                <Avatar initials={agent.initials} tone={agent.tone} size={36} />
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="truncate text-sm font-semibold text-cw-text">{agent.name}</span>
-                    <span className="shrink-0 text-[11px] text-cw-placeholder">@{agent.handle}</span>
+          <div className="flex flex-col">
+            {agents.map((agent, index) => {
+              const on = boardsOf(agent)
+              const busy = running.get(agent.id)
+              return (
+                <button
+                  key={agent.id}
+                  type="button"
+                  onClick={() => onEdit(agent)}
+                  className={cn(
+                    "group/agent flex w-full items-center gap-3.5 px-5 py-3 text-left hover:bg-cw-fill/60",
+                    index === 0 && "border-t border-cw-border",
+                    index === agents.length - 1 ? "rounded-b-[20px]" : "border-b border-cw-border"
+                  )}
+                >
+                  <span className="relative flex shrink-0">
+                    <Avatar initials={agent.initials} tone={agent.tone} size={36} />
                     <span
                       className={cn(
-                        "shrink-0 rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase leading-none tracking-wide",
-                        agent.agentRole === "architect" ? "bg-[#efe7fb] text-[#5b3d92]" : "bg-[#e3eefb] text-[#2c5a94]"
+                        "absolute -right-0.5 -bottom-0.5 size-3 rounded-full ring-2 ring-white",
+                        busy ? "cw-dot-live cw-pulse" : "bg-cw-placeholder/50"
                       )}
-                    >
-                      {agent.agentRole ? ROLE_LABELS[agent.agentRole] : "agent"}
+                      title={busy ? `Running on “${busy.title}”` : "Idle"}
+                    />
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-[14px] font-semibold text-cw-text">{agent.name}</span>
+                      <span className="shrink-0 text-[12px] text-cw-placeholder">@{agent.handle}</span>
+                      <span className="shrink-0 rounded-full bg-cw-fill px-2 py-0.5 text-[10px] font-medium leading-none text-cw-secondary">
+                        {agent.agentRole ? ROLE_LABELS[agent.agentRole] : "agent"}
+                      </span>
+                    </div>
+                    <span className="cw-mono truncate text-[11px] text-cw-secondary">
+                      {busy ? `${busy.title}` : agentConfigLabel(agent)}
+                    </span>
+                    <span className="truncate text-[11px] text-cw-placeholder">
+                      {busy ? `${agentConfigLabel(agent)} · ` : ""}
+                      {on.length === 0 ? "on no board" : `on ${on.map((b) => b.name).join(", ")}`}
+                      {agent.agentRole === "architect" &&
+                        ` · sorts ${boards.filter((b) => b.architectId === agent.id).map((b) =>
+                          `${b.name}${!b.architectEnabled ? " (off)" : ""}${b.archived ? " (archived)" : ""}`
+                        ).join(", ") || "no boards"}`}
                     </span>
                   </div>
-                  {agent.agent?.description && (
-                    <span className="truncate text-xs text-[#6e6e69]">{agent.agent.description}</span>
-                  )}
-                  <span className="truncate text-[11px] text-cw-placeholder">
-                    {agentConfigLabel(agent)}
-                    {" · "}
-                    {on.length === 0 ? "on no board" : `on ${on.map((b) => b.name).join(", ")}`}
-                  </span>
-                  {agent.agentRole === "architect" && (
-                    <span className="text-[11px] text-cw-secondary">
-                      Runs: {boards.filter((b) => b.architectId === agent.id).map((b) =>
-                        `${b.name}${!b.architectEnabled ? " (off)" : ""}${b.archived ? " (archived)" : ""}`
-                      ).join(", ") || "no boards"}
-                    </span>
-                  )}
-                </div>
-                <Icon src="/icons/edit.svg" size={14} className="opacity-60" />
-              </button>
-            )
-          })}
+                  <Icon src="/icons/edit.svg" size={14} className="opacity-0 group-hover/agent:opacity-60" />
+                </button>
+              )
+            })}
+          </div>
         </div>
+
+        <p className="px-1 text-[12px] leading-[1.5] text-cw-placeholder">
+          Each agent is a member with a role and its own engine, model, effort and instructions. Boards pick which
+          agents take part and which Architect sorts their Ready queue; coders take their cards one after another —
+          one coder at a time per repository, or up to a board’s “Max coders at once” with Parallel work, each in its
+          own card’s worktree.
+        </p>
       </div>
     </div>
   )
@@ -3506,7 +3577,7 @@ function AgentEditModal({
   }
 
   const selectClass =
-    "w-full appearance-none rounded-lg border border-cw-border bg-white px-3 py-2.5 pr-9 text-[13px] text-cw-text outline-none focus:border-cw-accent"
+    "w-full appearance-none rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 pr-9 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-white"
 
   return (
     <div
@@ -3517,17 +3588,17 @@ function AgentEditModal({
       onClick={onClose}
     >
       <div
-        className="cw-modal-shadow flex max-h-[min(760px,92vh)] w-[520px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-xl border border-cw-border bg-white"
+        className="cw-modal-shadow flex max-h-[min(760px,92vh)] w-[520px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[20px] bg-white"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-cw-border py-4 pl-5 pr-4">
-          <h2 id="agent-edit-title" className="text-lg font-bold text-cw-text">
+          <h2 id="agent-edit-title" className="text-[17px] font-semibold tracking-[-0.01em] text-cw-text">
             {creating ? "New agent" : "Agent"}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex size-7 items-center justify-center rounded-md border border-cw-border bg-cw-bg text-base font-bold text-cw-secondary hover:bg-[#eceae6]"
+            className="flex size-7 items-center justify-center rounded-full bg-cw-fill text-base font-semibold text-cw-secondary hover:bg-cw-fill-strong"
             aria-label="Close"
           >
             ×
@@ -3715,7 +3786,7 @@ function AgentEditModal({
             it, {RUN_TIMEOUT_MINUTES.min}–{RUN_TIMEOUT_MINUTES.max} min.
           </span>
           {engineMissing && (
-            <span className="-mt-2 text-[11px] leading-[1.4] font-medium text-[#a06a00]">
+            <span className="-mt-2 text-[11px] leading-[1.4] font-medium text-[#8a5a00]">
               The worker could not find {ENGINE_LABELS[engine]} on this computer — runs of this agent will fail until it is
               installed and logged in ({engine === "claude" ? "npm i -g @anthropic-ai/claude-code, then claude" : "npm i -g @openai/codex, then codex login"}).
             </span>
@@ -3745,7 +3816,7 @@ function AgentEditModal({
             />
           </label>
 
-          {error && <p className="text-[12px] font-medium text-[#b25959]">{error}</p>}
+          {error && <p className="text-[12px] font-medium text-cw-danger">{error}</p>}
         </form>
 
         <div className="flex items-center justify-between gap-2 border-t border-cw-border px-5 py-4">
@@ -3755,7 +3826,7 @@ function AgentEditModal({
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmRemove(true)}
-                className="text-[13px] font-bold text-[#b25959] hover:underline disabled:opacity-50"
+                className="text-[13px] font-semibold text-cw-danger hover:underline disabled:opacity-50"
               >
                 Remove agent
               </button>
@@ -3763,10 +3834,10 @@ function AgentEditModal({
             {agent && confirmRemove && (
               <span className="flex items-center gap-2 text-[12px] text-cw-secondary">
                 Off every board, tags removed?
-                <button type="button" disabled={busy} onClick={() => void remove()} className="font-bold text-[#b25959] hover:underline">
+                <button type="button" disabled={busy} onClick={() => void remove()} className="font-semibold text-cw-danger hover:underline">
                   Yes, remove
                 </button>
-                <button type="button" onClick={() => setConfirmRemove(false)} className="font-bold text-cw-text hover:underline">
+                <button type="button" onClick={() => setConfirmRemove(false)} className="font-semibold text-cw-text hover:underline">
                   No
                 </button>
               </span>
@@ -3776,7 +3847,7 @@ function AgentEditModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-cw-border bg-white px-4 py-2.5 text-[13px] font-bold text-cw-text hover:bg-[#faf9f7]"
+              className="whitespace-nowrap rounded-full bg-cw-fill px-4 py-2.5 text-[13px] font-semibold text-cw-text hover:bg-cw-fill-strong"
             >
               Cancel
             </button>
@@ -3784,7 +3855,7 @@ function AgentEditModal({
               type="button"
               disabled={!canSave}
               onClick={() => void submit()}
-              className="rounded-md bg-cw-accent px-4 py-2.5 text-[13px] font-bold text-white hover:bg-[#d99c1c] disabled:opacity-50"
+              className="whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:opacity-50"
             >
               {busy ? "Saving…" : creating ? "Create agent" : "Save changes"}
             </button>
@@ -3864,7 +3935,7 @@ function BoardScroller({
       onPointerUp={endPan}
       onPointerCancel={endPan}
       onClick={background.onClick}
-      className="cw-hscroll flex min-w-0 flex-1 gap-0 overflow-x-auto overflow-y-hidden bg-cw-bg p-[18px]"
+      className="cw-hscroll flex min-w-0 flex-1 gap-3 overflow-x-auto overflow-y-hidden px-5 pb-5 pt-1"
     >
       {children}
     </div>
@@ -4031,6 +4102,18 @@ export function KanbanApp() {
   const byHandle = useMemo(() => new Map(members.map((m) => [m.handle.toLowerCase(), m])), [members])
 
   const liveBoards = useMemo(() => (state?.boards ?? []).filter((b) => !b.archived), [state])
+  /** Agents with a run in flight right now, across the boards — the sidebar's "N live". */
+  const agentsLive = useMemo(() => {
+    const ids = new Set<string>()
+    for (const board of state?.boards ?? []) {
+      for (const column of board.columns) {
+        for (const task of column.tasks) {
+          if (task.agentStatus?.status === "running") ids.add(task.agentStatus.agentId)
+        }
+      }
+    }
+    return ids.size
+  }, [state])
   const archivedBoards = useMemo(() => (state?.boards ?? []).filter((b) => b.archived), [state])
 
   // An archived board still opens when asked for by id (a link from a notification);
@@ -4727,24 +4810,28 @@ export function KanbanApp() {
   }
 
   return (
-    <div className="flex h-dvh min-h-[700px] w-full overflow-hidden bg-white">
-      {/* Sidebar */}
-      <aside className="cw-sidebar-shadow relative z-10 flex w-[220px] shrink-0 flex-col overflow-hidden border-r border-cw-border bg-white">
-        <div className="flex w-full flex-col overflow-y-auto">
-          <div className="flex h-16 items-center gap-2.5 border-b border-cw-border px-[18px]">
-            <span className="text-[34px] font-black leading-none text-[#f2a000]">CS</span>
-            <div className="flex flex-col gap-px">
-              <span className="text-xs text-cw-text">Creative Space</span>
-              <span className="text-[10px] text-cw-secondary">Workspace</span>
+    <div className="flex h-dvh min-h-[700px] w-full overflow-hidden">
+      {/* Sidebar — a lighter region of the window, parted from it by a hairline */}
+      <aside className="cw-sidebar-shadow relative z-10 flex w-[232px] shrink-0 flex-col overflow-hidden border-r border-cw-border bg-white/40">
+        <div className="cw-scrollbar flex w-full flex-1 flex-col overflow-y-auto pb-3">
+          <div className="flex h-16 shrink-0 items-center gap-2.5 px-5">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-cw-accent text-[12px] font-bold tracking-tight text-white">
+              CS
+            </span>
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate text-[13px] font-semibold text-cw-text">Creative Space</span>
+              <span className="text-[11px] text-cw-secondary">Workspace</span>
             </div>
           </div>
 
-          <nav className="flex flex-col gap-0.5 pt-7">
+          <nav className="flex flex-col gap-0.5 pt-2">
             <NavItem
               icon="/icons/bot.svg"
               label="Agents"
               active={view === "agents"}
               onClick={() => setView(view === "agents" ? "board" : "agents")}
+              value={agentsLive > 0 ? `${agentsLive} live` : undefined}
+              live
             />
             <ArchiveNavSection
               boards={liveBoards}
@@ -4763,11 +4850,21 @@ export function KanbanApp() {
                 switchBoard(boardId)
               }}
             />
-            <NavItem icon="/icons/settings.svg" label="Workspace settings" onClick={() => setSettingsOpen(true)} />
           </nav>
 
-          <p className="pl-[18px] pt-7 text-xs font-bold text-cw-text">Your boards</p>
-          <nav className="flex flex-col pt-2">
+          <div className="flex items-center justify-between pl-[22px] pr-4 pt-6 pb-1.5">
+            <p className="text-[12px] font-semibold text-cw-secondary">Your boards</p>
+            <button
+              type="button"
+              onClick={openNewBoard}
+              aria-label="New board"
+              title="New board"
+              className="flex size-6 items-center justify-center rounded-full text-lg leading-none text-cw-secondary hover:bg-cw-fill hover:text-cw-text"
+            >
+              +
+            </button>
+          </div>
+          <nav className="flex flex-col gap-0.5">
             {liveBoards.map((board) => (
               <BoardNavItem
                 key={board.id}
@@ -4782,41 +4879,54 @@ export function KanbanApp() {
                 onDelete={() => openBoardDialog("delete", board)}
               />
             ))}
-            <button
-              type="button"
-              onClick={openNewBoard}
-              className="flex h-10 w-full items-center gap-3 pl-[18px] text-left text-xs text-cw-secondary hover:bg-[#faf9f7] hover:text-cw-text"
-            >
-              <span className="flex size-4 items-center justify-center text-base leading-none">+</span>
-              New board
-            </button>
+            {liveBoards.length === 0 && (
+              <button
+                type="button"
+                onClick={openNewBoard}
+                className="mx-3 flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] text-cw-secondary hover:bg-cw-fill hover:text-cw-text"
+              >
+                <span className="flex size-6 items-center justify-center rounded-[7px] bg-white/70 text-base leading-none ring-1 ring-cw-border">+</span>
+                New board
+              </button>
+            )}
           </nav>
+        </div>
+        <div className="shrink-0 border-t border-cw-border pt-2 pb-3">
+          <NavItem icon="/icons/settings.svg" label="Settings" onClick={() => setSettingsOpen(true)} />
         </div>
       </aside>
 
       {/* Main */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* z-20: above the task panel, so its shadow can't bleed under the header */}
-        <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-cw-border bg-white px-[18px]">
-          <div className="flex min-w-0 items-center gap-4">
-            <p className="shrink-0 whitespace-pre text-xs text-cw-secondary">
-              {view === "agents"
-                ? "Workspace  /  Agents"
-                : `Workspace  /  ${activeBoard?.name ?? "…"}${view === "archive" ? "  /  Archive" : ""}`}
-            </p>
+        <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-4 px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            {view === "agents" ? (
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-cw-accent">
+                <Icon src="/icons/bot.svg" size={18} className="invert" />
+              </span>
+            ) : activeBoard ? (
+              <span className="cw-card-shadow flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-white">
+                <Icon src={activeBoard.icon} size={18} />
+              </span>
+            ) : null}
+            <h1 className="min-w-0 truncate text-[19px] font-semibold tracking-[-0.01em] text-cw-text">
+              {view === "agents" ? "Agents" : activeBoard?.name ?? "…"}
+              {view === "archive" && <span className="font-normal text-cw-secondary"> / Archive</span>}
+            </h1>
             {view !== "agents" && activeBoard && (
               <BoardMenu
                 board={activeBoard}
                 onEdit={() => openBoardDialog("edit", activeBoard)}
                 onArchive={() => openBoardDialog("archive", activeBoard)}
                 onDelete={() => openBoardDialog("delete", activeBoard)}
-                className="-ml-2"
+                className="-ml-1"
               />
             )}
             {view !== "agents" && activeBoard?.autopilot && (
               <span
                 title="Cards the Architect approves go straight to Done"
-                className="shrink-0 rounded-full bg-[#fff3da] px-2 py-[2px] text-[10px] font-bold text-[#a06a00]"
+                className="shrink-0 rounded-full bg-cw-fill px-2.5 py-[3px] text-[11px] font-medium text-cw-secondary"
               >
                 Autopilot
               </span>
@@ -4829,39 +4939,42 @@ export function KanbanApp() {
                     ? `; ${activeBoard.codersWaiting} queued run${activeBoard.codersWaiting === 1 ? " is" : "s are"} held — the card says by what`
                     : "")
                 }
-                className="shrink-0 rounded-full bg-[#e3eefb] px-2 py-[2px] text-[10px] font-bold text-[#2c5a94]"
+                className="flex shrink-0 items-center gap-1.5 rounded-full bg-cw-fill px-2.5 py-[3px] text-[11px] font-medium text-cw-secondary"
               >
+                {activeBoard.codersRunning > 0 && <span className="cw-dot-live size-1.5 rounded-full" />}
                 Coders {activeBoard.codersRunning}/{activeBoard.maxCoders}
                 {activeBoard.codersWaiting > 0 && ` · ${activeBoard.codersWaiting} waiting`}
               </span>
             )}
-            <label className="flex w-[250px] max-w-full items-center gap-2 rounded-md bg-cw-bg px-3 py-2">
-              <Icon src="/icons/search.svg" size={14} />
-              <input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                className="w-full bg-transparent text-xs text-cw-text outline-none placeholder:text-cw-placeholder"
-                placeholder="Search tasks"
-              />
-            </label>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2.5">
             {loadError && (
               <button
                 type="button"
                 onClick={() => void refreshState()}
                 title={loadError}
-                className="max-w-[260px] truncate rounded-md border border-[#e9c9c9] bg-[#fbf3f3] px-3 py-2 text-[11px] font-semibold text-[#b25959]"
+                className="max-w-[260px] truncate rounded-full bg-[#fdecec] px-3 py-2 text-[11px] font-semibold text-cw-danger"
               >
                 {loadError} · retry
               </button>
+            )}
+            {view !== "agents" && (
+              <label className="flex h-9 w-[220px] max-w-full items-center gap-2 rounded-full bg-white/60 px-3.5 ring-1 ring-cw-border focus-within:bg-white">
+                <Icon src="/icons/search.svg" size={14} />
+                <input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  className="w-full bg-transparent text-[13px] text-cw-text outline-none placeholder:text-cw-placeholder"
+                  placeholder="Search"
+                />
+              </label>
             )}
             {view === "agents" ? (
               <button
                 type="button"
                 onClick={() => setAgentDialog({ agent: null })}
-                className="rounded-md bg-cw-accent px-4 py-2 text-[13px] font-bold text-white hover:bg-[#d99c1c]"
+                className="h-9 rounded-full bg-cw-accent px-4 text-[13px] font-semibold text-white hover:bg-[#2a2f36]"
               >
                 + New agent
               </button>
@@ -4870,7 +4983,7 @@ export function KanbanApp() {
                 type="button"
                 disabled={!activeBoard}
                 onClick={() => setModal({ mode: "create" })}
-                className="rounded-md bg-cw-accent px-4 py-2 text-[13px] font-bold text-white hover:bg-[#d99c1c] disabled:opacity-50"
+                className="h-9 rounded-full bg-cw-accent px-4 text-[13px] font-semibold text-white hover:bg-[#2a2f36] disabled:opacity-50"
               >
                 + Create
               </button>
@@ -4881,7 +4994,7 @@ export function KanbanApp() {
 
         <div className="flex min-h-0 flex-1">
           {!state ? (
-            <div className="flex min-w-0 flex-1 items-center justify-center bg-cw-bg text-xs text-cw-placeholder">
+            <div className="flex min-w-0 flex-1 items-center justify-center text-[13px] text-cw-placeholder">
               {loadError ?? "Loading board…"}
             </div>
           ) : view === "agents" ? (
@@ -4893,9 +5006,9 @@ export function KanbanApp() {
               onCreate={() => setAgentDialog({ agent: null })}
             />
           ) : !activeBoard ? (
-            <div className="flex min-w-0 flex-1 items-center justify-center bg-cw-bg">
-              <div className="flex w-[360px] max-w-full flex-col items-center gap-3 text-center">
-                <p className="text-lg font-bold text-cw-text">No boards yet</p>
+            <div className="flex min-w-0 flex-1 items-center justify-center px-5 pb-5">
+              <div className="cw-card-shadow flex w-[400px] max-w-full flex-col items-center gap-3 rounded-[20px] bg-white p-8 text-center">
+                <p className="text-[19px] font-semibold tracking-[-0.01em] text-cw-text">No boards yet</p>
                 <p className="text-[13px] leading-[1.5] text-cw-secondary">
                   A board is one project: the folder with its code and the agents that work in it. Cards in
                   Ready are picked up by the Coder; the Architect plans and reviews.
@@ -4903,7 +5016,7 @@ export function KanbanApp() {
                 <button
                   type="button"
                   onClick={openNewBoard}
-                  className="mt-2 rounded-md bg-cw-accent px-4 py-2.5 text-[13px] font-bold text-white hover:bg-[#d99c1c]"
+                  className="mt-2 whitespace-nowrap rounded-full bg-cw-accent px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a2f36]"
                 >
                   Create your first board
                 </button>
@@ -4975,15 +5088,26 @@ export function KanbanApp() {
 
           {/* Detail panel — driven by the selected card */}
           {panelTask && activeBoard && (
-            <aside className="cw-panel-shadow relative z-10 flex w-[20%] min-w-[290px] shrink-0 flex-col overflow-hidden border-l border-cw-border bg-white">
-              <button
-                type="button"
-                onClick={clearSelection}
-                className="flex h-[52px] shrink-0 items-center gap-2 border-b border-cw-border px-4 text-xs text-cw-secondary hover:bg-[#faf9f7]"
-              >
-                <Icon src="/icons/arrow-left.svg" size={14} />
-                Back
-              </button>
+            <aside className="cw-panel-shadow cw-glass relative z-10 mr-5 mb-5 mt-1 flex w-[22%] min-w-[320px] shrink-0 flex-col overflow-hidden rounded-[20px]">
+              <div className="flex h-12 shrink-0 items-center justify-between border-b border-cw-border pl-2 pr-4">
+                <button
+                  type="button"
+                  onClick={clearSelection}
+                  className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium text-cw-secondary hover:bg-cw-fill hover:text-cw-text"
+                >
+                  <Icon src="/icons/arrow-left.svg" size={14} />
+                  Back
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModal({ mode: "edit", task: panelTask })}
+                  className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium text-cw-secondary hover:bg-cw-fill hover:text-cw-text"
+                  aria-label="Edit task"
+                >
+                  <Icon src="/icons/edit.svg" size={14} />
+                  Edit
+                </button>
+              </div>
 
               {/* Everything between Back and the message field scrolls as one; the field stays pinned below. */}
               <div
@@ -4996,7 +5120,7 @@ export function KanbanApp() {
                 <div className="border-b border-cw-border p-4">
                   <div className="mb-[9px] flex items-start justify-between gap-2">
                     <div className="flex min-w-0 flex-col gap-[3px]">
-                      <h2 className="min-w-0 text-lg font-bold leading-tight text-cw-text">{panelTask.title}</h2>
+                      <h2 className="min-w-0 text-[17px] font-semibold leading-tight tracking-[-0.01em] text-cw-text">{panelTask.title}</h2>
                       {(taskRef(activeBoard.key, panelTask.number) || panelTask.size) && (
                         <div className="flex items-center gap-1.5">
                           {taskRef(activeBoard.key, panelTask.number) && (
@@ -5016,14 +5140,6 @@ export function KanbanApp() {
                         </span>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setModal({ mode: "edit", task: panelTask })}
-                      className="flex size-7 shrink-0 items-center justify-center rounded-md border border-[#e4e2de] hover:bg-[#faf9f7]"
-                      aria-label="Edit task"
-                    >
-                      <Icon src="/icons/edit.svg" size={14} />
-                    </button>
                   </div>
                   {panelTask.description && (
                     <PanelDescription key={panelTask.id} text={panelTask.description} byHandle={byHandle} />
@@ -5068,7 +5184,7 @@ export function KanbanApp() {
                                   .updateTask(panelTask.id, { blockedBy: panelTask.blockedBy.filter((b) => b !== id) })
                                   .then(() => refreshState())
                               }
-                              className="shrink-0 text-cw-placeholder hover:text-[#b25959]"
+                              className="shrink-0 text-cw-placeholder hover:text-cw-danger"
                             >
                               ×
                             </button>
@@ -5113,7 +5229,7 @@ export function KanbanApp() {
 
                 <div className="flex flex-col gap-3 p-4">
                   <div className="flex items-center justify-between">
-                    <p className="text-[13px] font-bold text-cw-text">Task chat</p>
+                    <p className="text-[13px] font-semibold text-cw-text">Task chat</p>
                     <ChatParticipants
                       members={participantMembers}
                       count={participants.size}
@@ -5144,10 +5260,11 @@ export function KanbanApp() {
                               tone={author?.tone ?? "amber"}
                               size={24}
                               title={author?.name}
+                              className="mb-4"
                             />
                             <div className="flex min-w-0 flex-1 flex-col gap-1">
-                              <div className="rounded-md border border-cw-border bg-white px-2.5 py-2">
-                                <p className="whitespace-pre-line text-[11px] leading-[1.35] text-cw-text">
+                              <div className={cn("rounded-[14px] px-3 py-2", author?.kind === "agent" ? "bg-cw-fill" : "bg-white ring-1 ring-cw-border")}>
+                                <p className="whitespace-pre-line text-[12px] leading-[1.4] text-cw-text">
                                   {renderRichText(message.text, byHandle)}
                                 </p>
                               </div>
@@ -5157,7 +5274,7 @@ export function KanbanApp() {
                                 </span>
                                 {/* Not typed on the board: the owner answered a notification in the bot. */}
                                 {message.source === "telegram" && (
-                                  <span className="rounded-sm bg-cw-border px-1 text-[8px] uppercase tracking-wide">
+                                  <span className="rounded-sm bg-cw-fill-strong px-1 text-[8px] uppercase tracking-wide">
                                     telegram
                                   </span>
                                 )}
@@ -5176,7 +5293,7 @@ export function KanbanApp() {
               </div>
 
               <form
-                className="relative flex shrink-0 flex-col gap-2 p-4 pt-3 pl-12"
+                className="relative flex shrink-0 flex-col gap-2 border-t border-cw-border p-3"
                 onSubmit={(event) => {
                   event.preventDefault()
                   if (filteredMentions.length > 0) {
@@ -5187,7 +5304,7 @@ export function KanbanApp() {
                 }}
               >
                 {filteredMentions.length > 0 && (
-                  <div className="absolute right-4 bottom-full left-12 z-20 mb-2 overflow-hidden rounded-lg border border-cw-border bg-white shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+                  <div className="cw-menu-shadow absolute right-3 bottom-full left-3 z-20 mb-2 overflow-hidden rounded-[14px] bg-white">
                     <p className="border-b border-cw-border px-3 py-2 text-[10px] font-semibold uppercase tracking-wide text-cw-placeholder">
                       Mention someone
                     </p>
@@ -5201,8 +5318,8 @@ export function KanbanApp() {
                               insertMention(member)
                             }}
                             className={cn(
-                              "flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#fff8e9]",
-                              index === mentionIndex && "bg-[#fff8e9]"
+                              "flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-cw-fill",
+                              index === mentionIndex && "bg-cw-fill"
                             )}
                           >
                             <Avatar initials={member.initials} tone={member.tone} size={22} />
@@ -5257,7 +5374,7 @@ export function KanbanApp() {
                         )
                       }
                     }}
-                    className="cw-scrollbar block h-full w-full resize-none rounded-md border border-cw-border bg-white py-[9px] pr-[30px] pl-2.5 text-[11px] leading-[1.4] text-cw-text outline-none placeholder:text-cw-placeholder focus:border-cw-accent"
+                    className="cw-scrollbar block h-full w-full resize-none rounded-[14px] border border-transparent bg-white py-[10px] pr-[36px] pl-3 text-[12px] leading-[1.4] text-cw-text shadow-[0_1px_2px_rgba(16,24,40,0.04)] outline-none ring-1 ring-cw-border placeholder:text-cw-placeholder focus:ring-cw-text/20"
                     placeholder="Write a message… use @ to mention"
                   />
                   {/* While a run is live the corner button stops it; Enter still sends. */}
@@ -5273,7 +5390,7 @@ export function KanbanApp() {
                       type="submit"
                       aria-label="Send"
                       disabled={(!draftMessage.trim() && draftImages.length === 0) || sending}
-                      className="absolute right-[3px] bottom-[3px] flex size-[22px] cursor-pointer items-center justify-center rounded-full border border-[#292826] bg-white text-[#292826] disabled:cursor-default disabled:border-transparent disabled:bg-cw-border disabled:text-cw-placeholder"
+                      className="absolute right-[7px] bottom-[7px] flex size-[26px] cursor-pointer items-center justify-center rounded-full bg-cw-accent text-white hover:bg-[#2a2f36] disabled:cursor-default disabled:bg-cw-fill-strong disabled:text-cw-placeholder"
                     >
                       <ArrowUp size={14} strokeWidth={2} />
                     </button>

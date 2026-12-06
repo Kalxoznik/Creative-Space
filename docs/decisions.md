@@ -1436,4 +1436,27 @@ conflicts sends the blocker back, and `requeueDependents` needs the edges); reba
 onto main (rewrites the card's commits); updating open worktrees when a card lands (moves files
 under a run in flight — the merge happens between runs instead).
 
+## 2026-12-06 — The board's look: a frosted, neutral surface language
+
+**Decision:** The UI follows the owner's reference (a macOS-style dashboard: light frosted
+glass, rounded white cards, green status dots, no colour accent). Tokens in `globals.css`:
+`--cw-bg` #e3e8ed with a soft radial light, `--cw-fill` / `--cw-fill-strong` (translucent dark
+tints for inputs and hovers instead of bordered white boxes), `--cw-accent` #15181c (buttons,
+the selection ring), `--cw-live` green, `--cw-wait` amber (needs-owner only), `--cw-danger` red,
+`--cw-info` blue; radius 12 base, cards 14, lists / panels / modals 20; the font is the system
+stack (`-apple-system`, SF Pro on a Mac, Inter behind it) — the Google-font import is gone, so
+a build needs no network. Utilities: `.cw-glass`, `.cw-glass-soft` (backdrop blur), `.cw-dot-live`.
+Structure is unchanged: sidebar, header, lists, the task panel on the right. The sidebar gains
+*Agents · N live* and a live dot per board; the header shows the board as a tile; the Agents
+page gets Worker / Memory cards and a list with a live dot per agent. The icon SVGs were recoloured
+to the new greys.
+
+**Why:** The owner designed the direction in Figma and asked for every screen in it; the amber
+accent and the warm greys of the first design clashed with it, and a visual restyle without
+changing the layout keeps every interaction and test as it was.
+
+**Rejected:** Taking the reference's sidebar structure too (search, servers, clean-up — not this
+product); keeping the amber accent inside the new palette (two accents); a dark theme (none in the
+reference, none asked for).
+
 <!-- Copy the block above for the next entry, above this line. -->

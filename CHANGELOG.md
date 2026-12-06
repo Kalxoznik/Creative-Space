@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **A new look** — the board is restyled after the owner's reference: a cool grey-blue window,
+  white rounded cards with a faint lift and no hard borders, frosted-glass lists and a floating
+  task panel, the system font (SF Pro on a Mac), one near-black accent for buttons and the
+  selection, green for what is live (an agent running, the worker online), amber only for a card
+  that waits for a person, red for failures. The sidebar shows *Agents · N live* and a green dot on
+  a board where an agent works; the header shows the board as a tile with its name; the Agents
+  page opens with Worker and Memory cards and lists the agents with a live dot and the card each
+  one is on. Every screen follows: the task panel and its chat, the create / edit dialogs, Board
+  details, Settings, the first-launch welcome, menus and the archive.
+
 ## 0.2.3 — 2026-12-02
 
 - **The Architect's approval closes the card on whichever run it comes** — with Autopilot on, "to
