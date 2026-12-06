@@ -427,6 +427,33 @@ function Icon({
   )
 }
 
+/**
+ * The board's mark: its card key ("ML") on a black tile, the way cards are named everywhere
+ * else on the board. A board without a key falls back to its icon.
+ */
+function BoardTile({ board, size, className }: { board: Pick<Board, "key" | "icon">; size: number; className?: string }) {
+  const key = board.key.trim()
+  const radius = Math.round(size * 0.3)
+  if (!key) {
+    return (
+      <span
+        className={cn("cw-card-shadow flex shrink-0 items-center justify-center bg-white", className)}
+        style={{ width: size, height: size, borderRadius: radius }}
+      >
+        <Icon src={board.icon} size={Math.round(size * 0.55)} className="text-cw-text" />
+      </span>
+    )
+  }
+  return (
+    <span
+      className={cn("flex shrink-0 items-center justify-center bg-cw-accent font-bold tracking-tight text-white", className)}
+      style={{ width: size, height: size, borderRadius: radius, fontSize: key.length > 2 ? size * 0.3 : size * 0.36 }}
+    >
+      {key}
+    </span>
+  )
+}
+
 function Avatar({
   initials,
   tone,
@@ -1232,14 +1259,7 @@ function BoardNavItem({
           active && "font-semibold"
         )}
       >
-        <span
-          className={cn(
-            "flex size-6 shrink-0 items-center justify-center rounded-[7px]",
-            active ? "bg-cw-fill" : "bg-white/70 ring-1 ring-cw-border"
-          )}
-        >
-          <Icon src={board.icon} size={14} />
-        </span>
+        <BoardTile board={board} size={24} className={cn(!active && "opacity-80")} />
         <span className="min-w-0 flex-1 truncate">{board.name}</span>
         {isRunning && (
           <span role="status" aria-label="Agent working" title="Agent working" className="mr-1 flex size-4 shrink-0 items-center justify-center">
@@ -4955,9 +4975,7 @@ export function KanbanApp() {
                 <Icon src="/icons/bot.svg" size={18} className="text-white" />
               </span>
             ) : activeBoard ? (
-              <span className="cw-card-shadow flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-white">
-                <Icon src={activeBoard.icon} size={18} className="text-cw-text" />
-              </span>
+              <BoardTile board={activeBoard} size={36} />
             ) : null}
             <h1 className="min-w-0 truncate text-[19px] font-semibold tracking-[-0.01em] text-cw-text">
               {view === "agents" ? "Agents" : activeBoard?.name ?? "…"}
