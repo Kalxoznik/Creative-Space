@@ -8,7 +8,8 @@
   cannot clip it; a dragged card floats on its shadow alone; the task panel is 340 px wide, as
   drawn; the pencil on an agent's row is always visible, not only on hover. The dark window is
   the flat graphite of the mock-up — no glow, and the frosted columns no longer tint it blue — so
-  every dark surface now samples to the Figma variable it is bound to.
+  every dark surface now samples to the Figma variable it is bound to. The sidebar has no edge
+  lines; the small icon buttons (⋮, +, ×) light up as rounded squares, not circles.
 
 ## 2.0.0 — 2026-12-06
 

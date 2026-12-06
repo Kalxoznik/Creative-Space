@@ -1317,7 +1317,7 @@ function BoardMenu({
         aria-expanded={open}
         onClick={toggle}
         className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded-full text-cw-secondary hover:bg-cw-fill-strong hover:text-cw-text",
+          "flex size-6 shrink-0 items-center justify-center rounded-[7px] text-cw-secondary hover:bg-cw-fill-strong hover:text-cw-text",
           open && "bg-cw-fill-strong opacity-100",
           className
         )}
@@ -2534,7 +2534,7 @@ function ColumnHeader({
               aria-expanded={open}
               onClick={toggle}
               className={cn(
-                "flex size-6 items-center justify-center rounded-full text-cw-secondary transition-colors hover:bg-cw-fill-strong hover:text-cw-text",
+                "flex size-6 items-center justify-center rounded-[7px] text-cw-secondary transition-colors hover:bg-cw-fill-strong hover:text-cw-text",
                 open && "bg-cw-fill-strong"
               )}
             >
@@ -2655,7 +2655,7 @@ function AddListSlot({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
                 setEditing(false)
                 setTitle("")
               }}
-              className="flex size-7 items-center justify-center rounded-full text-base font-semibold text-cw-secondary hover:bg-cw-fill-strong"
+              className="flex size-7 items-center justify-center rounded-[8px] text-base font-semibold text-cw-secondary hover:bg-cw-fill-strong"
               aria-label="Cancel"
             >
               ×
@@ -3630,7 +3630,7 @@ function AgentsView({
             <button
               type="button"
               onClick={onCreate}
-              className="flex size-7 items-center justify-center rounded-full text-lg leading-none text-cw-secondary hover:bg-cw-fill hover:text-cw-text"
+              className="flex size-7 items-center justify-center rounded-[8px] text-lg leading-none text-cw-secondary hover:bg-cw-fill hover:text-cw-text"
               aria-label="New agent"
               title="New agent"
             >
@@ -5042,7 +5042,7 @@ export function KanbanApp() {
     <div className="flex h-dvh min-h-[700px] w-full overflow-hidden">
       {/* Sidebar — a lighter region of the window, parted from it by a hairline */}
       {/* No overflow clipping here: the Settings menu opens past the sidebar's right edge. */}
-      <aside className="cw-sidebar-shadow relative z-10 flex w-[232px] shrink-0 flex-col border-r border-cw-border cw-sidebar">
+      <aside className="cw-sidebar-shadow relative z-10 flex w-[232px] shrink-0 flex-col cw-sidebar">
         <div className="cw-scrollbar flex w-full flex-1 flex-col overflow-y-auto pb-3">
           <div className="flex h-16 shrink-0 items-center gap-2.5 px-5">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-cw-accent text-[12px] font-bold leading-none tracking-tight text-cw-on-accent">
@@ -5089,7 +5089,7 @@ export function KanbanApp() {
               onClick={openNewBoard}
               aria-label="New board"
               title="New board"
-              className="flex size-6 items-center justify-center rounded-full text-lg leading-none text-cw-secondary hover:bg-cw-fill hover:text-cw-text"
+              className="flex size-6 items-center justify-center rounded-[7px] text-lg leading-none text-cw-secondary hover:bg-cw-fill hover:text-cw-text"
             >
               +
             </button>
@@ -5121,7 +5121,7 @@ export function KanbanApp() {
             )}
           </nav>
         </div>
-        <div className="shrink-0 border-t border-cw-border pt-2 pb-3">
+        <div className="shrink-0 pt-2 pb-3">
           {me && <SettingsMenu me={me} onOpen={(tab) => setSettingsOpen(tab)} />}
         </div>
       </aside>
