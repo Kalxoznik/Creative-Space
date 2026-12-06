@@ -17,10 +17,14 @@
   branch reaches into each archive and each archived board.
 - **A dark theme** — the same surfaces in graphite: cards a step lighter than the window, the
   accent turns white, status colours brightened a notch so they read on dark. It follows the Mac's
-  appearance by default; *Settings → Workspace → Appearance* pins it to Light or Dark (the choice
-  is kept in the browser's storage and applied before the first paint, so a pinned theme never
-  flashes the other one). Every colour in the UI is a token with a light and a dark value, so the
-  two themes cannot drift apart.
+  appearance by default; *Settings → Appearance* pins it to Light or Dark (the choice is kept in
+  the browser's storage and applied before the first paint, so a pinned theme never flashes the
+  other one). Every colour in the UI is a token with a light and a dark value, so the two themes
+  cannot drift apart.
+- **Settings is a menu, not a window** — the sidebar's Settings row opens a menu above itself:
+  your name and handle, *Profile…* and *Notifications…* (each opens its dialog), and *Appearance*
+  with a submenu — System / Light / Dark, the current one ticked — that applies at once. The
+  Workspace tab, whose only field was never saved, is gone.
 
 ## 0.2.3 — 2026-12-02
 

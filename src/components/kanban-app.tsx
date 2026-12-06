@@ -29,12 +29,17 @@ import {
   Archive,
   ArrowLeft,
   ArrowUp,
+  Bell,
   Bot,
   Calendar,
+  Check,
   ChevronDown,
+  ChevronRight,
   CircleUser,
   LayoutGrid,
   MessageCircle,
+  Monitor,
+  Moon,
   Paperclip,
   Pencil,
   Plus,
@@ -42,6 +47,8 @@ import {
   Settings,
   SlidersHorizontal,
   SquareKanban,
+  Sun,
+  SunMoon,
   Trash2,
   type LucideIcon,
 } from "lucide-react"
@@ -149,31 +156,116 @@ function applyTheme(theme: Theme) {
   for (const listener of themeListeners) listener()
 }
 
-function ThemePicker() {
+const THEME_ICONS: Record<Theme, LucideIcon> = { system: Monitor, light: Sun, dark: Moon }
+
+const MENU_ITEM =
+  "flex h-9 w-full items-center gap-2.5 rounded-[9px] px-2.5 text-left text-[13px] font-medium text-cw-text hover:bg-cw-fill"
+
+/**
+ * Settings as a menu, not a window: it opens above the sidebar's Settings row like an account
+ * menu. Profile and Notifications open their dialog; Appearance is a submenu to the right
+ * (System / Light / Dark, the current one ticked) that applies at once.
+ */
+function SettingsMenu({ me, onOpen }: { me: Member; onOpen: (tab: SettingsTab) => void }) {
+  const [open, setOpen] = useState(false)
+  const [appearanceOpen, setAppearanceOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
   // localStorage is client-only: the server snapshot is "system", the client reads the store.
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "system" as Theme)
-  const choose = (next: Theme) => applyTheme(next)
+  // The submenu hangs up from the Appearance row (the menu sits at the window's bottom edge).
+  const themeLabel = THEMES.find(([id]) => id === theme)?.[1] ?? "System"
+
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false)
+    }
+    document.addEventListener("mousedown", onPointerDown)
+    document.addEventListener("keydown", onKeyDown)
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown)
+      document.removeEventListener("keydown", onKeyDown)
+    }
+  }, [open])
+
+  const close = () => {
+    setOpen(false)
+    setAppearanceOpen(false)
+  }
+  const pick = (tab: SettingsTab) => {
+    close()
+    onOpen(tab)
+  }
+
   return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-xs font-semibold text-cw-secondary">Appearance</span>
-      <div className="flex gap-1 rounded-[13px] bg-cw-fill p-1" role="radiogroup" aria-label="Appearance">
-        {THEMES.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={theme === id}
-            onClick={() => choose(id)}
-            className={cn(
-              "flex-1 rounded-[10px] py-2 text-[13px] font-medium",
-              theme === id ? "cw-card-shadow bg-cw-surface font-semibold text-cw-text" : "text-cw-secondary hover:text-cw-text"
-            )}
-          >
-            {label}
+    <div className="relative" ref={menuRef}>
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => {
+          setAppearanceOpen(false)
+          setOpen((value) => !value)
+        }}
+        className={cn(
+          "mx-3 flex h-9 w-[calc(100%-24px)] items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] text-cw-text hover:bg-cw-fill",
+          open && "bg-cw-fill"
+        )}
+      >
+        <Icon src="/icons/settings.svg" size={16} />
+        <span className="min-w-0 flex-1 truncate">Settings</span>
+      </button>
+
+      {open && (
+        <div role="menu" aria-label="Settings" className="absolute bottom-full left-3 z-40 mb-2 w-[248px] cw-menu-shadow rounded-[14px] bg-cw-surface p-1.5">
+          <div className="px-2.5 pt-2 pb-1.5">
+            <p className="truncate text-[13px] font-semibold text-cw-text">{me.name}</p>
+            <p className="truncate text-[12px] text-cw-secondary">@{me.handle} · owner</p>
+          </div>
+          <div className="mx-1 my-1 h-px bg-cw-border" />
+          <button type="button" role="menuitem" onClick={() => pick("profile")} className={MENU_ITEM}>
+            <CircleUser size={16} strokeWidth={1.75} aria-hidden="true" />
+            Profile…
           </button>
-        ))}
-      </div>
-      <p className="text-[11px] text-cw-placeholder">Applies at once. System follows the Mac’s light or dark setting.</p>
+          <button type="button" role="menuitem" onClick={() => pick("notifications")} className={MENU_ITEM}>
+            <Bell size={16} strokeWidth={1.75} aria-hidden="true" />
+            Notifications…
+          </button>
+          <div className="mx-1 my-1 h-px bg-cw-border" />
+          <div className="relative" onMouseEnter={() => setAppearanceOpen(true)}>
+            <button
+              type="button"
+              role="menuitem"
+              aria-haspopup="menu"
+              aria-expanded={appearanceOpen}
+              onClick={() => setAppearanceOpen((value) => !value)}
+              className={cn(MENU_ITEM, appearanceOpen && "bg-cw-fill")}
+            >
+              <SunMoon size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate">Appearance</span>
+              <span className="text-[12px] font-normal text-cw-secondary">{themeLabel}</span>
+              <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" className="text-cw-secondary" />
+            </button>
+            {appearanceOpen && (
+              <div role="menu" aria-label="Appearance" className="absolute bottom-[-6px] left-full z-50 ml-2.5 w-[180px] cw-menu-shadow rounded-[14px] bg-cw-surface p-1.5">
+                {THEMES.map(([id, label]) => {
+                  const Glyph = THEME_ICONS[id]
+                  return (
+                    <button key={id} type="button" role="menuitemradio" aria-checked={theme === id} onClick={() => applyTheme(id)} className={MENU_ITEM}>
+                      <Glyph size={16} strokeWidth={1.75} aria-hidden="true" />
+                      <span className="min-w-0 flex-1 truncate">{label}</span>
+                      {theme === id && <Check size={14} strokeWidth={2} aria-hidden="true" />}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -623,11 +715,12 @@ function UserMenu({ me, onOpenSettings }: { me: Member; onOpenSettings: () => vo
   )
 }
 
-function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => void; onSaved: () => void }) {
-  const [activeTab, setActiveTab] = useState<"profile" | "workspace" | "notifications">("profile")
+type SettingsTab = "profile" | "notifications"
+
+function SettingsModal({ me, tab, onClose, onSaved }: { me: Member; tab: SettingsTab; onClose: () => void; onSaved: () => void }) {
+  const [activeTab, setActiveTab] = useState<SettingsTab>(tab)
   const [displayName, setDisplayName] = useState(me.name)
   const [handle, setHandle] = useState(me.handle)
-  const [workspaceName, setWorkspaceName] = useState("Creative Space")
   const [mentionAlerts, setMentionAlerts] = useState(true)
   const [telegram, setTelegram] = useState<TelegramSettings | null>(null)
   const [telegramEnabled, setTelegramEnabled] = useState(false)
@@ -706,7 +799,6 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
             {(
               [
                 ["profile", "Profile"],
-                ["workspace", "Workspace"],
                 ["notifications", "Notifications"],
               ] as const
             ).map(([id, label]) => (
@@ -750,24 +842,6 @@ function SettingsModal({ me, onClose, onSaved }: { me: Member; onClose: () => vo
                     className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-cw-surface"
                   />
                 </label>
-              </>
-            )}
-
-            {activeTab === "workspace" && (
-              <>
-                <ThemePicker />
-                <label className="flex w-full flex-col gap-1.5">
-                  <span className="text-xs font-semibold text-cw-secondary">Workspace name</span>
-                  <input
-                    value={workspaceName}
-                    onChange={(event) => setWorkspaceName(event.target.value)}
-                    className="w-full rounded-[10px] border border-transparent bg-cw-fill px-3 py-2.5 text-[13px] text-cw-text outline-none focus:border-cw-border focus:bg-cw-surface"
-                  />
-                </label>
-                <p className="text-[12px] leading-[1.4] text-cw-secondary">
-                  Members, boards and chat history live in data/board.db next to the project. The workspace
-                  name is not saved yet.
-                </p>
               </>
             )}
 
@@ -4125,7 +4199,7 @@ export function KanbanApp() {
   const [archivedBusyId, setArchivedBusyId] = useState<string | null>(null)
   const [boardBusy, setBoardBusy] = useState(false)
   const [boardError, setBoardError] = useState<string | null>(null)
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState<SettingsTab | null>(null)
   const [activeCard, setActiveCard] = useState<CardView | null>(null)
   const [activeCardWidth, setActiveCardWidth] = useState<number | null>(null)
   // Gate @dnd-kit until after hydration so SSR HTML matches the first client paint.
@@ -4964,7 +5038,8 @@ export function KanbanApp() {
   return (
     <div className="flex h-dvh min-h-[700px] w-full overflow-hidden">
       {/* Sidebar — a lighter region of the window, parted from it by a hairline */}
-      <aside className="cw-sidebar-shadow relative z-10 flex w-[232px] shrink-0 flex-col overflow-hidden border-r border-cw-border cw-sidebar">
+      {/* No overflow clipping here: the Settings menu opens past the sidebar's right edge. */}
+      <aside className="cw-sidebar-shadow relative z-10 flex w-[232px] shrink-0 flex-col border-r border-cw-border cw-sidebar">
         <div className="cw-scrollbar flex w-full flex-1 flex-col overflow-y-auto pb-3">
           <div className="flex h-16 shrink-0 items-center gap-2.5 px-5">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-cw-accent pb-[0.12em] text-[12px] font-bold leading-none tracking-tight text-cw-on-accent">
@@ -5044,7 +5119,7 @@ export function KanbanApp() {
           </nav>
         </div>
         <div className="shrink-0 border-t border-cw-border pt-2 pb-3">
-          <NavItem icon="/icons/settings.svg" label="Settings" onClick={() => setSettingsOpen(true)} />
+          {me && <SettingsMenu me={me} onOpen={(tab) => setSettingsOpen(tab)} />}
         </div>
       </aside>
 
@@ -5138,7 +5213,7 @@ export function KanbanApp() {
                 + Create
               </button>
             )}
-            {me && <UserMenu me={me} onOpenSettings={() => setSettingsOpen(true)} />}
+            {me && <UserMenu me={me} onOpenSettings={() => setSettingsOpen("profile")} />}
           </div>
         </header>
 
@@ -5633,7 +5708,7 @@ export function KanbanApp() {
         />
       )}
       {settingsOpen && me && (
-        <SettingsModal me={me} onClose={() => setSettingsOpen(false)} onSaved={() => void refreshState()} />
+        <SettingsModal me={me} tab={settingsOpen} onClose={() => setSettingsOpen(null)} onSaved={() => void refreshState()} />
       )}
       {agentDialog && (
         <AgentEditModal

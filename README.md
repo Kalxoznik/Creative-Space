@@ -38,8 +38,8 @@ Node.js/npm installation; the app's bundled runtime does not install npm for you
 Your boards are stored in `~/Library/Application Support/creative-space`.
 The app tells you when a newer version is out (**Help → Check for Updates…**).
 Telegram is optional and off by default; configure your own bot token and chat ID in
-**Workspace settings** in the Mac app. The board follows the Mac's light or dark appearance;
-**Settings → Workspace → Appearance** pins it to one.
+**Settings → Notifications…** in the Mac app. The board follows the Mac's light or dark
+appearance; **Settings → Appearance** pins it to one.
 
 Windows and a signed build are next. To run from source on any platform, see *Quick start*.
 
@@ -180,7 +180,7 @@ Backlog  →  Ready  →  In progress      →  Review  →  Done
   progress and the changes stay in the working tree. If the work changed no file, there is
   nothing to commit: the card goes on to the review anyway, with a line saying so in its chat.
 - **You are told when something needs you** — a macOS notification, and Telegram when configured
-  in **Workspace settings** (Mac app), or with a bot token and chat ID in `.env` (from source):
+  in **Settings → Notifications…** (Mac app), or with a bot token and chat ID in `.env` (from source):
   a card in Review, a card in Done, a card waiting for you, an agent that tagged
   you with a question, a failed run, a check that failed
   twice in a row, a commit git refused. The card number, what
@@ -358,7 +358,7 @@ agents/worker.mjs ── claim / log / reply / move ────────┘
 
 When running from source, the worker reads a `.env` next to `package.json` too
 (it is git-ignored) — that is where the Telegram token and chat ID belong; anything already
-in the environment wins over the file. The Mac app uses **Workspace settings** for Telegram
+in the environment wins over the file. The Mac app uses **Settings → Notifications…** for Telegram
 and ignores Telegram credentials in shell variables or a checkout's `.env`.
 
 Pieces separately: `npm run dev` (board only), `npm run worker` (stub agents),

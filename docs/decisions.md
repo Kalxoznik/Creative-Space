@@ -1466,10 +1466,10 @@ product); keeping the amber accent inside the new palette (two accents).
 **Decision:** Every token in `globals.css` is written `light-dark(light, dark)` — one definition
 per colour, no second block of overrides — and the theme is the root's `color-scheme`: `light dark`
 by default (the system decides), pinned by `data-theme="light|dark"` on `<html>`. The choice lives
-in `localStorage` under `cw.theme` (*Settings → Workspace → Appearance*, a System / Light / Dark
-segment that applies at once); an inline script in `layout.tsx` sets `data-theme` before the first
-paint, and the `ThemePicker` reads the store through `useSyncExternalStore`, so nothing is rendered
-on the server that the client would flip. The dark values are the Figma file's Dark mode: window
+in `localStorage` under `cw.theme` (*Settings → Appearance*, a System / Light / Dark submenu that
+applies at once); an inline script in `layout.tsx` sets `data-theme` before the first paint, and
+the menu reads the store through `useSyncExternalStore`, so nothing is rendered on the server that
+the client would flip. The dark values are the Figma file's Dark mode: window
 #1b2126, cards #2e353b (two steps up — the owner's first look found #262c31 too close to the
 window to read as cards), text #eef2f3, the accent #eef2f4 with #15181c on it, the status colours a
 notch brighter, tints at 16 % of their colour. Neither theme has shadows but two: under a card
@@ -1492,5 +1492,23 @@ Electron 45 and every current browser understand `light-dark()`.
 step, and the system mode needs a media query on top); Tailwind's `dark:` variants in the markup
 (doubles every colour class); storing the choice in the database (it is per window, not per
 workspace, and the server must not render one theme and the client another).
+
+## 2026-12-06 — Settings is a menu above the sidebar row, not a dialog
+
+**Decision:** The sidebar's Settings row opens a menu (`SettingsMenu`) the way an account menu
+does: a header with the owner's name and handle, *Profile…* and *Notifications…* that open the
+dialog on that tab, and *Appearance* as a submenu to the right (System / Light / Dark, the
+current one ticked) that applies at once. The submenu hangs upward from its row because the menu
+sits at the window's bottom edge. The dialog keeps Profile and Notifications; the Workspace tab is
+gone — its workspace-name field was never saved and Appearance moved to the menu. The sidebar no
+longer clips its overflow, so the menu can extend past its right edge.
+
+**Why:** The owner wanted Settings "as a tooltip, not a window", after the Claude app's account
+menu: the three things the dialog held are one click each from the menu, and the theme switch is
+two hovers away instead of a dialog, a tab and a segment.
+
+**Rejected:** Inline forms in the popover (Profile and Telegram need fields, validation and a
+Save, which is a dialog's job); a version line in the menu (the client has no version to show —
+the Mac app's *Help → Check for Updates…* is where that lives).
 
 <!-- Copy the block above for the next entry, above this line. -->
