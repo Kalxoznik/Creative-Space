@@ -1384,7 +1384,8 @@ function BoardNavItem({
   const isRunning = board.columns.some((column) =>
     column.tasks.some((task) => task.agentStatus?.status === "running")
   )
-  // Cards waiting for a person — a question from an agent, a decision — on the open columns.
+  // Cards waiting for a person — a question from an agent, a decision — on the open columns:
+  // a red dot on the tile's corner, the count in its tooltip.
   const needsOwner = board.columns.reduce(
     (sum, column) => (column.role === "done" ? sum : sum + column.tasks.filter((task) => task.needsOwner && !task.archived).length),
     0
@@ -1412,10 +1413,8 @@ function BoardNavItem({
               role="status"
               aria-label={`${needsOwner} ${needsOwner === 1 ? "card waits" : "cards wait"} for you`}
               title={`${needsOwner} ${needsOwner === 1 ? "card waits" : "cards wait"} for you`}
-              className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-cw-wait px-1 text-[10px] font-bold leading-none text-[#15181c]"
-            >
-              {needsOwner > 99 ? "99+" : needsOwner}
-            </span>
+              className={cn("absolute -top-[3px] -right-[3px] size-2.5 rounded-full bg-cw-danger ring-2", active ? "ring-cw-surface" : "ring-cw-bg")}
+            />
           )}
         </span>
         <span className="min-w-0 flex-1 truncate">{board.name}</span>
