@@ -24,7 +24,7 @@ import net from "node:net"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { formatRunFile, parseRunFile, stillOurs } from "./run-file.mjs"
+import { formatRunFile, holdsOurPort, parseRunFile, stillOurs } from "./run-file.mjs"
 import { createUpdater } from "./updates.mjs"
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
@@ -163,6 +163,7 @@ function start(label, script, cwd, env) {
   })
   child.label = label
   child.script = script
+  child.cwd = cwd
   children.push(child)
   writeRunFile()
   return child
@@ -185,6 +186,45 @@ function removeRunFile() {
 function commandOf(pid) {
   const ps = spawnSync("ps", ["-o", "command=", "-p", String(pid)], { encoding: "utf8" })
   return ps.status === 0 ? ps.stdout.trim() : ""
+}
+
+// The process's working directory; Next's server renames its argv, so this is how the board
+// is recognised. lsof ships with macOS.
+function cwdOf(pid) {
+  const lsof = spawnSync("/usr/sbin/lsof", ["-a", "-p", String(pid), "-d", "cwd", "-Fn"], { encoding: "utf8" })
+  if (lsof.status !== 0) return ""
+  const line = lsof.stdout.split("\n").find((l) => l.startsWith("n"))
+  return line ? line.slice(1) : ""
+}
+
+function groupOf(pid) {
+  const ps = spawnSync("ps", ["-o", "pgid=", "-p", String(pid)], { encoding: "utf8" })
+  const pgid = Number.parseInt(ps.stdout, 10)
+  return Number.isInteger(pgid) && pgid > 1 ? pgid : pid
+}
+
+// Who listens on the port (the PID), or null when nobody does.
+function listenerOn(port) {
+  const lsof = spawnSync("/usr/sbin/lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN", "-Fp"], { encoding: "utf8" })
+  if (lsof.status !== 0) return null
+  const line = lsof.stdout.split("\n").find((l) => l.startsWith("p"))
+  const pid = line ? Number.parseInt(line.slice(1), 10) : NaN
+  return Number.isInteger(pid) ? pid : null
+}
+
+async function stopGroups(pids, graceMs) {
+  const groups = [...new Set(pids.map(groupOf))].map((pid) => ({ pid }))
+  for (const group of [...groups].reverse()) signalGroup(group, "SIGTERM")
+  const started = Date.now()
+  while (groups.some((group) => signalGroup(group, 0)) && Date.now() - started < graceMs) {
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  for (const group of groups) signalGroup(group, "SIGKILL")
+  // The listening socket closes with the process; give the kernel a moment to release the port.
+  const freed = Date.now()
+  while (!(await portFree(PREFERRED_PORT)) && Date.now() - freed < 2_000) {
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
 }
 
 function alive(pid) {
@@ -213,21 +253,26 @@ async function reapStale(graceMs = 3_000) {
   const previous = parseRunFile(text)
   removeRunFile()
   if (!previous) return
-  const stale = previous.children.filter((child) => alive(child.pid) && stillOurs(child, commandOf(child.pid)))
+  const stale = previous.children.filter(
+    (child) => alive(child.pid) && stillOurs(child, { command: commandOf(child.pid), cwd: cwdOf(child.pid) })
+  )
   if (stale.length === 0) return
   appLog(`stale ${stale.map((c) => `${c.label} ${c.pid}`).join(", ")} from a previous run — stopping`)
-  const groups = stale.map((child) => ({ pid: child.pid }))
-  for (const group of [...groups].reverse()) signalGroup(group, "SIGTERM")
-  const started = Date.now()
-  while (groups.some((group) => signalGroup(group, 0)) && Date.now() - started < graceMs) {
-    await new Promise((resolve) => setTimeout(resolve, 100))
-  }
-  for (const group of groups) signalGroup(group, "SIGKILL")
-  // The listening socket closes with the process; give the kernel a moment to release the port.
-  const freed = Date.now()
-  while (!(await portFree(PREFERRED_PORT)) && Date.now() - freed < 2_000) {
-    await new Promise((resolve) => setTimeout(resolve, 100))
-  }
+  await stopGroups(stale.map((child) => child.pid), graceMs)
+}
+
+/**
+ * The run file can miss a board — lost, or written by a launcher that reaped the wrong thing —
+ * so the port itself is asked too: a listener on 43123 whose working directory is this app's
+ * server folder is a board of ours from some earlier run, and goes the same way. A listener
+ * from anywhere else (`npm run up`) is not touched, and the app falls back to a free port.
+ */
+async function reapPortHolder(graceMs = 3_000) {
+  if (await portFree(PREFERRED_PORT)) return
+  const pid = listenerOn(PREFERRED_PORT)
+  if (!pid || !holdsOurPort(layout.server, cwdOf(pid))) return
+  appLog(`a board of ours from an earlier run (${pid}) holds port ${PREFERRED_PORT} — stopping`)
+  await stopGroups([pid], graceMs)
 }
 
 // Each child leads its own process group, and the `claude` / `codex` a run spawns stays in the
@@ -339,6 +384,7 @@ async function launch() {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true })
   fs.mkdirSync(UPLOADS_DIR, { recursive: true })
   await reapStale()
+  await reapPortHolder()
   const port = await boardPort()
   const url = `http://127.0.0.1:${port}`
   boardUrl = url

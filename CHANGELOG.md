@@ -12,8 +12,11 @@
   dies without quitting (kill -9, a crash, the bundle replaced under it while it ran) used to
   leave a board holding 127.0.0.1:43123 that answered nothing and ignored SIGTERM, so the next
   app took a random port and `npm run up` failed with EADDRINUSE. Now the next launch stops what
-  the file names — only if the process is alive and still runs the script the app started, never
-  a `npm run up` or a reused PID — and takes 43123 back. When the port is not 43123 after all,
+  the file names — only if the process is alive and still the one the app started (the worker by
+  its command line, the board by its working directory, since Next renames its process), never
+  a `npm run up` or a reused PID — and also a board of ours that holds 43123 unlisted (a lost
+  file, a launcher from before the file existed), and takes 43123 back. When the port is not
+  43123 after all,
   the window title says so, and *Help* shows "Board running at http://127.0.0.1:<port>" with
   *Open Board in Browser* next to it.
 

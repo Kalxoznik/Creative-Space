@@ -1532,10 +1532,16 @@ the look later (two installs for the owner, two sets of notes for one piece of w
 **Decision:** `electron/main.mjs` writes `run.json` (its PID, the port, and for the board and
 the worker their PID and the script path they were started with) to the app data folder as each
 child starts, and deletes it in `before-quit` after `stopChildren()`. `launch()` calls
-`reapStale()` before `boardPort()`: a PID from the file is stopped only if it is alive *and*
-`ps -o command=` still names that script (`electron/run-file.mjs`, `stillOurs`), SIGTERM to its
-group, three seconds, SIGKILL, then a wait for 43123 to free. Anything else — a reused PID, a
-board from `npm run up` — is left alone and the app falls back to a free port as before. On a
+`reapStale()` and `reapPortHolder()` before `boardPort()`: a PID from the file is stopped only if
+it is alive *and* still that process — the worker because `ps -o command=` names worker.mjs,
+the board because its working directory (`lsof -d cwd`) is the app's server folder, since Next's
+standalone server renames its argv to "next-server (v…)" and the command line says nothing —
+SIGTERM to its group, three seconds, SIGKILL, then a wait for 43123 to free. A listener on
+43123 that the file does not know (the file lost, or a board from a launcher older than the
+file) is stopped the same way when its working directory is that folder. Anything else — a
+reused PID, a board from `npm run up` (cwd: the repository) — is left alone and the app falls
+back to a free port as before. The first packaged check caught the board slipping past the
+command-line test; the cwd test is the fix. On a
 port other than 43123 the window title carries the address and *Help* lists it with *Open Board
 in Browser*.
 
