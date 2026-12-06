@@ -580,7 +580,7 @@ function BoardTile({ board, size, className }: { board: Pick<Board, "key" | "ico
   if (!key) {
     return (
       <span
-        className={cn("cw-card-shadow flex shrink-0 items-center justify-center bg-cw-surface", className)}
+        className={cn("flex shrink-0 items-center justify-center bg-cw-surface", className)}
         style={{ width: size, height: size, borderRadius: radius }}
       >
         <Icon src={board.icon} size={Math.round(size * 0.55)} className="text-cw-text" />
@@ -796,7 +796,7 @@ function SettingsModal({ me, tab, onClose, onSaved }: { me: Member; tab: Setting
                 onClick={() => setActiveTab(id)}
                 className={cn(
                   "rounded-[10px] px-3 py-2 text-left text-[12px] font-medium",
-                  activeTab === id ? "cw-card-shadow bg-cw-surface font-semibold text-cw-text" : "text-cw-secondary hover:bg-cw-surface/70"
+                  activeTab === id ? "bg-cw-surface font-semibold text-cw-text" : "text-cw-secondary hover:bg-cw-surface/70"
                 )}
               >
                 {label}
@@ -1132,7 +1132,7 @@ function NavItem({
       onClick={onClick}
       className={cn(
         "mx-3 flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] text-cw-text",
-        active ? "cw-card-shadow bg-cw-surface font-semibold" : "hover:bg-cw-fill"
+        active ? "bg-cw-surface font-semibold" : "hover:bg-cw-fill"
       )}
     >
       <Icon src={icon} size={16} />
@@ -1212,7 +1212,7 @@ function ArchiveNavSection({
             onClick={() => onSelect(board.id)}
             className={cn(
               treeRow(index === boards.length - 1 && archivedBoards.length === 0),
-              active && board.id === activeBoardId ? "cw-card-shadow bg-cw-surface font-semibold" : "hover:bg-cw-fill"
+              active && board.id === activeBoardId ? "bg-cw-surface font-semibold" : "hover:bg-cw-fill"
             )}
           >
             <span className="min-w-0 flex-1 truncate pr-3">{board.name} Archive</span>
@@ -1399,7 +1399,7 @@ function BoardNavItem({
     <div
       className={cn(
         "group/board relative mx-3 flex h-9 items-center rounded-[10px]",
-        active ? "cw-card-shadow bg-cw-surface" : "hover:bg-cw-fill"
+        active ? "bg-cw-surface" : "hover:bg-cw-fill"
       )}
     >
       <button
@@ -2224,7 +2224,7 @@ function TaskCardContent({
   return (
     <div
       className={cn(
-        "cw-card-shadow flex w-full flex-col gap-[9px] rounded-[14px] bg-cw-surface p-[14px] text-left",
+        "flex w-full flex-col gap-[9px] rounded-[14px] bg-cw-surface p-[14px] text-left",
         card.selected && "ring-[1.5px] ring-cw-accent/80",
         dragging && "cw-drag-shadow"
       )}
@@ -2326,7 +2326,7 @@ function StaticTaskCard({
     <button
       type="button"
       onClick={() => onSelect(card.id)}
-      className="w-full cursor-grab touch-none rounded-[14px] text-left active:cursor-grabbing cw-hover-shadow"
+      className="w-full cursor-grab touch-none rounded-[14px] text-left active:cursor-grabbing"
     >
       <TaskCardContent card={card} byId={byId} />
     </button>
@@ -2356,7 +2356,6 @@ function SortableTaskCard({
       onClick={() => onSelect(card.id)}
       className={cn(
         "w-full cursor-grab touch-none rounded-[14px] text-left active:cursor-grabbing",
-        "cw-hover-shadow",
         isDragging && "z-10 opacity-40"
       )}
     >
@@ -2621,7 +2620,7 @@ function AddListSlot({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
     <div className="flex w-[312px] shrink-0 flex-col">
       {editing ? (
         <form
-          className="cw-card-shadow flex w-full flex-col gap-2 rounded-[20px] bg-cw-surface p-2.5"
+          className="flex w-full flex-col gap-2 rounded-[20px] bg-cw-surface p-2.5"
           onSubmit={(event) => {
             event.preventDefault()
             void submit()
@@ -3180,7 +3179,7 @@ function TaskModal({
                   className={cn(
                     "flex flex-1 items-center justify-center rounded-[10px] px-3 py-2 text-[13px]",
                     option === "task"
-                      ? "cw-card-shadow bg-cw-surface font-semibold text-cw-text"
+                      ? "bg-cw-surface font-semibold text-cw-text"
                       : "font-medium text-cw-secondary hover:text-cw-text"
                   )}
                 >
@@ -3438,7 +3437,7 @@ function ArchiveView({
                 <button
                   type="button"
                   onClick={() => onSelect(card.id)}
-                  className="w-full rounded-[14px] text-left cw-hover-shadow"
+                  className="w-full rounded-[14px] text-left"
                 >
                   <TaskCardContent card={card} byId={byId} />
                 </button>
@@ -3575,7 +3574,7 @@ function AgentsView({
       <div className="flex w-full max-w-[820px] flex-col gap-4">
         {/* The worker: how it is, and what it weighs — the window's own status card. */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="cw-card-shadow flex flex-col gap-2 rounded-[20px] bg-cw-surface p-5">
+          <div className="flex flex-col gap-2 rounded-[20px] bg-cw-surface p-5">
             <span className="flex items-center gap-2 text-[13px] font-medium text-cw-secondary">
               <span
                 className={cn(
@@ -3600,7 +3599,7 @@ function AgentsView({
               {status.tone !== "bad" && ` · ${codersRunning === 1 ? "1 coder" : `${codersRunning} coders`} running now`}
             </p>
           </div>
-          <div className="cw-card-shadow flex flex-col gap-2 rounded-[20px] bg-cw-surface p-5">
+          <div className="flex flex-col gap-2 rounded-[20px] bg-cw-surface p-5">
             <span className="text-[13px] font-medium text-cw-secondary">Memory</span>
             <span className="text-[32px] font-semibold leading-none tracking-[-0.02em] text-cw-text">
               {memory ? gb(memory.totalMb) : "—"}
@@ -3622,7 +3621,7 @@ function AgentsView({
           </div>
         </div>
 
-        <div className="cw-card-shadow flex flex-col rounded-[20px] bg-cw-surface">
+        <div className="flex flex-col rounded-[20px] bg-cw-surface">
           <div className="flex items-center justify-between gap-4 px-5 pt-4 pb-3">
             <h2 className="flex items-center gap-2 text-[15px] font-semibold text-cw-text">
               Agents
@@ -5236,7 +5235,7 @@ export function KanbanApp() {
             />
           ) : !activeBoard ? (
             <div className="flex min-w-0 flex-1 items-center justify-center px-5 pb-5">
-              <div className="cw-card-shadow flex w-[400px] max-w-full flex-col items-center gap-3 rounded-[20px] bg-cw-surface p-8 text-center">
+              <div className="flex w-[400px] max-w-full flex-col items-center gap-3 rounded-[20px] bg-cw-surface p-8 text-center">
                 <p className="text-[19px] font-semibold tracking-[-0.01em] text-cw-text">No boards yet</p>
                 <p className="text-[13px] leading-[1.5] text-cw-secondary">
                   A board is one project: the folder with its code and the agents that work in it. Cards in

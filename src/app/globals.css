@@ -220,12 +220,9 @@
 }
 
 @layer utilities {
-  /* A card on the window: a surface, rounded, no border and no shadow. */
-  /* A card is a step lighter than what it sits on in both themes, so it needs no edge at all;
-     the ring appears only under the pointer (.cw-hover-shadow). */
-  .cw-card-shadow {
-    box-shadow: none;
-  }
+  /* A card on the window is a surface a step lighter than what it sits on, in both themes, so
+     it carries no edge and no shadow of its own, nothing under the pointer either: the accent
+     ring when selected (Tailwind's `ring-*`), and a shadow only while dragged. */
   /* The sidebar is a lighter region of the window, parted from it by a hairline only. */
   .cw-sidebar-shadow {
     box-shadow: none;
@@ -242,10 +239,7 @@
   .cw-menu-shadow {
     box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 10px 32px var(--cw-shadow-panel);
   }
-  /* A card under the pointer shows its ring; the one being dragged floats. */
-  .cw-hover-shadow:hover {
-    box-shadow: 0 0 0 1px var(--cw-shadow-ring-hover);
-  }
+  /* A card shows nothing under the pointer; the one being dragged floats. */
   .cw-drag-shadow {
     box-shadow: 0 0 0 1px var(--cw-shadow-ring-hover), 0 16px 40px var(--cw-shadow-drag);
   }
