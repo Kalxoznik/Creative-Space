@@ -119,13 +119,15 @@
   --cw-info-text: light-dark(#2457c5, #9cbfff);
   --cw-info-tint: light-dark(#e8f0fe, rgba(110, 160, 255, 0.16));
   /* No shadows in either theme — a hairline ring does the lifting (cards, the selected row,
-     menus, panels, modals), a touch stronger under the pointer — except under a card being
-     dragged, which is the one thing that really floats. The ring is near-invisible on a white
-     card over the grey window and only shows where it is needed: a menu or a dialog over
-     another white surface. */
+     menus, modals), a touch stronger under the pointer — except under a card being dragged and
+     under the task panel, the two things that really float over the board. The ring is
+     near-invisible on a white card over the grey window and only shows where it is needed: a
+     menu or a dialog over another white surface. */
   --cw-shadow-ring: light-dark(rgba(16, 24, 40, 0.07), rgba(255, 255, 255, 0.11));
   --cw-shadow-ring-hover: light-dark(rgba(16, 24, 40, 0.14), rgba(255, 255, 255, 0.2));
   --cw-shadow-drag: light-dark(rgba(16, 24, 40, 0.2), rgba(0, 0, 0, 0.6));
+  /* The task panel floats over the columns, so it is the other thing with a shadow. */
+  --cw-shadow-panel: light-dark(rgba(16, 24, 40, 0.14), rgba(0, 0, 0, 0.5));
   --cw-scroll-thumb: light-dark(rgba(16, 24, 40, 0.18), rgba(255, 255, 255, 0.18));
   --cw-scroll-thumb-hover: light-dark(rgba(16, 24, 40, 0.3), rgba(255, 255, 255, 0.3));
   --cw-glass: light-dark(rgba(255, 255, 255, 0.72), rgba(46, 53, 59, 0.92));
@@ -228,10 +230,12 @@
     box-shadow: none;
   }
   /* The task panel floats on the window like a card. */
-  .cw-panel-shadow,
   .cw-modal-shadow,
   .cw-menu-shadow {
     box-shadow: 0 0 0 1px var(--cw-shadow-ring);
+  }
+  .cw-panel-shadow {
+    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 12px 40px var(--cw-shadow-panel);
   }
   /* A card under the pointer shows its ring; the one being dragged floats. */
   .cw-hover-shadow:hover {

@@ -3,8 +3,8 @@
 ## Unreleased
 
 - **A new look** — the board is restyled after the owner's reference: a cool grey-blue window,
-  white rounded cards with no shadow and no hard border (a hairline, and a shadow only under the
-  card being dragged), frosted-glass lists and a floating
+  white rounded cards with no shadow and no hard border (a hairline; shadows only under the
+  card being dragged and the task panel), frosted-glass lists and a floating
   task panel, the system font (SF Pro on a Mac), one near-black accent for buttons and the
   selection, green for what is live (an agent running, the worker online), amber only for a card
   that waits for a person, red for failures. The sidebar shows *Agents · N live* and a green dot on

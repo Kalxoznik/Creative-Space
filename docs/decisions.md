@@ -1472,9 +1472,9 @@ paint, and the `ThemePicker` reads the store through `useSyncExternalStore`, so 
 on the server that the client would flip. The dark values are the Figma file's Dark mode: window
 #1b2126, cards #2e353b (two steps up — the owner's first look found #262c31 too close to the
 window to read as cards), text #eef2f3, the accent #eef2f4 with #15181c on it, the status colours a
-notch brighter, tints at 16 % of their colour. Neither theme has shadows but the one under a card
-being dragged (the owner's call, first for dark — on graphite a shadow is a smudge — then for
-light too); a hairline ring (`--cw-shadow-ring`: 7 % ink on light, 11 % white on dark, stronger
+notch brighter, tints at 16 % of their colour. Neither theme has shadows but two: under a card
+being dragged and under the task panel, the things that float over the board (the owner's call,
+first for dark — on graphite a shadow is a smudge — then for light too); a hairline ring (`--cw-shadow-ring`: 7 % ink on light, 11 % white on dark, stronger
 under the pointer) lifts cards, the selected row, menus, panels and dialogs instead; the glass,
 the sidebar, the
 scrollbar thumbs and the body gradient have their own light/dark pairs. `kanban-app.tsx` lost its
