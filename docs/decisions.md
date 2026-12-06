@@ -1439,7 +1439,8 @@ under a run in flight — the merge happens between runs instead).
 ## 2026-12-06 — The board's look: a frosted, neutral surface language
 
 **Decision:** The UI follows the owner's reference (a macOS-style dashboard: light frosted
-glass, rounded white cards, green status dots, no colour accent). Tokens in `globals.css`:
+glass, rounded white cards, green status dots, no colour accent; the faint card shadows of the
+first cut went the same day — see the dark-theme entry). Tokens in `globals.css`:
 `--cw-bg` #e3e8ed with a soft radial light, `--cw-fill` / `--cw-fill-strong` (translucent dark
 tints for inputs and hovers instead of bordered white boxes), `--cw-accent` #15181c (buttons,
 the selection ring), `--cw-live` green, `--cw-wait` amber (needs-owner only), `--cw-danger` red,
@@ -1471,10 +1472,11 @@ paint, and the `ThemePicker` reads the store through `useSyncExternalStore`, so 
 on the server that the client would flip. The dark values are the Figma file's Dark mode: window
 #1b2126, cards #2e353b (two steps up — the owner's first look found #262c31 too close to the
 window to read as cards), text #eef2f3, the accent #eef2f4 with #15181c on it, the status colours a
-notch brighter, tints at 16 % of their colour. The dark theme has no shadows but the one under a
-card being dragged (the owner's call — on graphite a shadow is a smudge, not a lift); a hairline
-ring (`--cw-shadow-ring`, stronger under the pointer) lifts cards, menus and panels instead; the
-glass, the sidebar, the
+notch brighter, tints at 16 % of their colour. Neither theme has shadows but the one under a card
+being dragged (the owner's call, first for dark — on graphite a shadow is a smudge — then for
+light too); a hairline ring (`--cw-shadow-ring`: 7 % ink on light, 11 % white on dark, stronger
+under the pointer) lifts cards, the selected row, menus, panels and dialogs instead; the glass,
+the sidebar, the
 scrollbar thumbs and the body gradient have their own light/dark pairs. `kanban-app.tsx` lost its
 last hard-coded colours: `bg-white` → `bg-cw-surface`, `text-white` on the accent →
 `text-cw-on-accent` (white on danger stays), the status tints and the run badges are tokens, the

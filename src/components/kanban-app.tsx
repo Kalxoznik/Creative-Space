@@ -513,7 +513,7 @@ function BoardTile({ board, size, className }: { board: Pick<Board, "key" | "ico
   }
   return (
     <span
-      className={cn("flex shrink-0 items-center justify-center bg-cw-accent font-bold tracking-tight text-cw-on-accent", className)}
+      className={cn("flex shrink-0 items-center justify-center bg-cw-accent pb-[0.12em] font-bold leading-none tracking-tight text-cw-on-accent", className)}
       style={{ width: size, height: size, borderRadius: radius, fontSize: key.length > 2 ? size * 0.3 : size * 0.36 }}
     >
       {key}
@@ -905,7 +905,7 @@ function WelcomeModal({ onDone }: { onDone: () => void }) {
         }}
       >
         <div className="flex items-center gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-cw-accent text-[15px] font-bold tracking-tight text-cw-on-accent">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-cw-accent pb-[0.12em] text-[15px] font-bold leading-none tracking-tight text-cw-on-accent">
             CS
           </span>
           <div>
@@ -4967,7 +4967,7 @@ export function KanbanApp() {
       <aside className="cw-sidebar-shadow relative z-10 flex w-[232px] shrink-0 flex-col overflow-hidden border-r border-cw-border cw-sidebar">
         <div className="cw-scrollbar flex w-full flex-1 flex-col overflow-y-auto pb-3">
           <div className="flex h-16 shrink-0 items-center gap-2.5 px-5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-cw-accent text-[12px] font-bold tracking-tight text-cw-on-accent">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-cw-accent pb-[0.12em] text-[12px] font-bold leading-none tracking-tight text-cw-on-accent">
               CS
             </span>
             <div className="flex min-w-0 flex-col">
@@ -5524,7 +5524,7 @@ export function KanbanApp() {
                         )
                       }
                     }}
-                    className="cw-scrollbar block h-full w-full resize-none rounded-[14px] border border-transparent bg-cw-surface py-[10px] pr-[36px] pl-3 text-[12px] leading-[1.4] text-cw-text shadow-[0_1px_2px_var(--cw-shadow-1)] outline-none ring-1 ring-cw-border placeholder:text-cw-placeholder focus:ring-cw-text/20"
+                    className="cw-scrollbar block h-full w-full resize-none rounded-[14px] border border-transparent bg-cw-surface py-[10px] pr-[36px] pl-3 text-[12px] leading-[1.4] text-cw-text outline-none ring-1 ring-cw-border placeholder:text-cw-placeholder focus:ring-cw-text/20"
                     placeholder="Write a message… use @ to mention"
                   />
                   {/* While a run is live the corner button stops it; Enter still sends. */}

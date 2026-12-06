@@ -114,16 +114,14 @@
   --cw-info: light-dark(#3478f6, #6ea0ff);
   --cw-info-text: light-dark(#2457c5, #9cbfff);
   --cw-info-tint: light-dark(#e8f0fe, rgba(110, 160, 255, 0.16));
-  /* Shadows are faint ink on light surfaces. The dark theme has none — a hairline ring does
-     the lifting instead, a touch stronger under the pointer — except under a card being
-     dragged, which is the one thing that really floats. */
-  --cw-shadow-ring: light-dark(transparent, rgba(255, 255, 255, 0.11));
-  --cw-shadow-ring-hover: light-dark(transparent, rgba(255, 255, 255, 0.2));
-  --cw-shadow-1: light-dark(rgba(16, 24, 40, 0.04), transparent);
-  --cw-shadow-2: light-dark(rgba(16, 24, 40, 0.05), transparent);
-  --cw-shadow-3: light-dark(rgba(16, 24, 40, 0.1), transparent);
-  --cw-shadow-4: light-dark(rgba(16, 24, 40, 0.18), transparent);
-  --cw-shadow-drag: light-dark(rgba(16, 24, 40, 0.18), rgba(0, 0, 0, 0.6));
+  /* No shadows in either theme — a hairline ring does the lifting (cards, the selected row,
+     menus, panels, modals), a touch stronger under the pointer — except under a card being
+     dragged, which is the one thing that really floats. The ring is near-invisible on a white
+     card over the grey window and only shows where it is needed: a menu or a dialog over
+     another white surface. */
+  --cw-shadow-ring: light-dark(rgba(16, 24, 40, 0.07), rgba(255, 255, 255, 0.11));
+  --cw-shadow-ring-hover: light-dark(rgba(16, 24, 40, 0.14), rgba(255, 255, 255, 0.2));
+  --cw-shadow-drag: light-dark(rgba(16, 24, 40, 0.2), rgba(0, 0, 0, 0.6));
   --cw-scroll-thumb: light-dark(rgba(16, 24, 40, 0.18), rgba(255, 255, 255, 0.18));
   --cw-scroll-thumb-hover: light-dark(rgba(16, 24, 40, 0.3), rgba(255, 255, 255, 0.3));
   --cw-glass: light-dark(rgba(255, 255, 255, 0.72), rgba(46, 53, 59, 0.92));
@@ -219,25 +217,21 @@
   /* A card on the window: a surface, rounded, a faint lift — no hard border. In the dark the
      lift is a hairline instead, because a shadow on graphite is invisible. */
   .cw-card-shadow {
-    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 1px 2px var(--cw-shadow-1), 0 6px 18px var(--cw-shadow-2);
+    box-shadow: 0 0 0 1px var(--cw-shadow-ring);
   }
   /* The sidebar is a lighter region of the window, parted from it by a hairline only. */
   .cw-sidebar-shadow {
     box-shadow: none;
   }
   /* The task panel floats on the window like a card. */
-  .cw-panel-shadow {
-    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 1px 2px var(--cw-shadow-2), 0 12px 36px var(--cw-shadow-3);
-  }
-  .cw-modal-shadow {
-    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 2px 6px var(--cw-shadow-2), 0 24px 64px var(--cw-shadow-4);
-  }
+  .cw-panel-shadow,
+  .cw-modal-shadow,
   .cw-menu-shadow {
-    box-shadow: 0 0 0 1px var(--cw-shadow-ring), 0 1px 2px var(--cw-shadow-2), 0 12px 32px var(--cw-shadow-4);
+    box-shadow: 0 0 0 1px var(--cw-shadow-ring);
   }
-  /* A card lifting under the pointer, and the one being dragged. */
+  /* A card under the pointer shows its ring; the one being dragged floats. */
   .cw-hover-shadow:hover {
-    box-shadow: 0 0 0 1px var(--cw-shadow-ring-hover), 0 8px 24px var(--cw-shadow-3);
+    box-shadow: 0 0 0 1px var(--cw-shadow-ring-hover);
   }
   .cw-drag-shadow {
     box-shadow: 0 0 0 1px var(--cw-shadow-ring-hover), 0 16px 40px var(--cw-shadow-drag);

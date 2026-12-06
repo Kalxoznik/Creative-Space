@@ -3,7 +3,8 @@
 ## Unreleased
 
 - **A new look** — the board is restyled after the owner's reference: a cool grey-blue window,
-  white rounded cards with a faint lift and no hard borders, frosted-glass lists and a floating
+  white rounded cards with no shadow and no hard border (a hairline, and a shadow only under the
+  card being dragged), frosted-glass lists and a floating
   task panel, the system font (SF Pro on a Mac), one near-black accent for buttons and the
   selection, green for what is live (an agent running, the worker online), amber only for a card
   that waits for a person, red for failures. The sidebar shows *Agents · N live* and a green dot on
@@ -15,8 +16,7 @@
   its board icons. The Archive in the sidebar opens as a tree: a trunk drops from its icon and a
   branch reaches into each archive and each archived board.
 - **A dark theme** — the same surfaces in graphite: cards a step lighter than the window, the
-  accent turns white, status colours brightened a notch so they read on dark, no shadows except
-  under a card being dragged. It follows the Mac's
+  accent turns white, status colours brightened a notch so they read on dark. It follows the Mac's
   appearance by default; *Settings → Workspace → Appearance* pins it to Light or Dark (the choice
   is kept in the browser's storage and applied before the first paint, so a pinned theme never
   flashes the other one). Every colour in the UI is a token with a light and a dark value, so the
